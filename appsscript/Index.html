@@ -1897,6 +1897,34 @@
       }
     }
 
+    /* ---------------- KKTP PER KELAS (EDITABLE, BERLAKU UNTUK SEMUA SISWA DI KELAS) ---------------- */
+    function getKktpKelas(kelas) {
+      const id = APP_STATE.identitas || {};
+      const v = id['kktp_kelas_' + kelas];
+      const n = Number(v !== undefined && v !== '' ? v : (id.kktp || 75));
+      return isNaN(n) ? 75 : n;
+    }
+
+    function previewKktpKelas(val) {
+      document.querySelectorAll('.kktp-input').forEach(el => {
+        if (el !== document.activeElement) el.value = val;
+      });
+    }
+
+    function setKktpKelas(val) {
+      const n = Math.max(0, Math.min(100, Math.round(Number(val))));
+      if (val === '' || isNaN(n)) { renderAll(); return; }
+      APP_STATE.identitas = APP_STATE.identitas || {};
+      APP_STATE.identitas['kktp_kelas_' + currentKelas] = String(n);
+      renderTab7NilaiAkhir();
+      renderTab8Rekap();
+      if (hasCloudBackend()) {
+        callBackend('saveIdentitas', [APP_STATE.identitas], () => showToast(`KKTP Kelas ${currentKelas} = ${n} diterapkan ke semua siswa & tersimpan!`));
+      } else {
+        showToast(`KKTP Kelas ${currentKelas} = ${n} diterapkan ke semua siswa`);
+      }
+    }
+
     /* ---------------- TAB 7: NILAI AKHIR (BULAT + STATUS KKTP) ---------------- */
     function calcNilaiAkhirRapor(nisn) {
       const avgForm = calcAvgFormatif(nisn);
@@ -1910,7 +1938,7 @@
 
     function renderTab7NilaiAkhir() {
       const siswa = getFilteredSiswa();
-      const kktp = Number(APP_STATE.identitas.kktp || 75);
+      const kktp = getKktpKelas(currentKelas);
       const tbody = document.getElementById('tbodyNilaiAkhir');
 
       if (siswa.length === 0) {
@@ -1936,7 +1964,7 @@
             <td class="text-center">${avgF !== null ? avgF : '-'}</td>
             <td class="text-center">${naS !== null ? naS : '-'}</td>
             <td class="text-center font-bold" style="background:#EDF2F7;font-size:14px;">${naRapor !== null ? naRapor : '-'}</td>
-            <td class="text-center">${kktp}</td>
+            <td class="text-center"><input type="number" class="score-input kktp-input" min="0" max="100" value="${kktp}" title="KKTP berlaku untuk semua siswa Kelas ${currentKelas}" oninput="previewKktpKelas(this.value)" onchange="setKktpKelas(this.value)" /></td>
             <td class="text-center">${statusHtml}</td>
           </tr>
         `;
@@ -1947,7 +1975,7 @@
     function renderTab8Rekap() {
       const siswa = getFilteredSiswa();
       const tps = getFilteredTp();
-      const kktp = Number(APP_STATE.identitas.kktp || 75);
+      const kktp = getKktpKelas(currentKelas);
 
       let tuntasCount = 0;
       let belumCount = 0;
@@ -2139,7 +2167,7 @@
       }
       const wb = XLSX.utils.book_new();
       const id = APP_STATE.identitas || {};
-      const kktp = Number(id.kktp || 75);
+      const kktp = getKktpKelas(currentKelas);
 
       // Sheet 1: Identitas Sekolah
       const idRows = [['Key', 'Value']];
@@ -2184,10 +2212,11 @@
         ['1', '2'].forEach(smt => {
           siswaKls.forEach(s => {
             const calc = calcNilaiAkhirForAny(kls, smt, s.nisn);
-            const status = calc.naBulat !== null ? (calc.naBulat >= kktp ? 'Tuntas' : 'Belum Tuntas') : 'Belum Dinilai';
+            const kktpK = getKktpKelas(kls);
+            const status = calc.naBulat !== null ? (calc.naBulat >= kktpK ? 'Tuntas' : 'Belum Tuntas') : 'Belum Dinilai';
             naRows.push([
               kls, getFase(kls), smt, s.rombel || '', s.nisn, s.nama,
-              calc.avgForm ?? '', calc.sts, calc.sas, calc.naSum ?? '', calc.naBulat ?? '', kktp, status
+              calc.avgForm ?? '', calc.sts, calc.sas, calc.naSum ?? '', calc.naBulat ?? '', kktpK, status
             ]);
           });
         });
@@ -2423,7 +2452,7 @@
         });
         filename = `Template_Sumatif_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
       } else if (type === 'NILAI_AKHIR') {
-        const kktp = Number(APP_STATE.identitas.kktp || 75);
+        const kktp = getKktpKelas(currentKelas);
         rows.push(['No', 'NISN', 'Nama Siswa', 'Rata-rata Formatif', 'N.A Sumatif', 'Nilai Akhir (Bulat)', 'KKTP', 'Status']);
         getFilteredSiswa().forEach((s, idx) => {
           const na = calcNilaiAkhirRapor(s.nisn);
@@ -2448,7 +2477,7 @@
     function exportTab(type) {
       if (type === 'NILAI_AKHIR') {
         const wb = XLSX.utils.book_new();
-        const kktp = Number(APP_STATE.identitas.kktp || 75);
+        const kktp = getKktpKelas(currentKelas);
         const rows = [['No', 'NISN', 'Nama Siswa', 'Rata-rata Formatif', 'N.A Sumatif', 'Nilai Akhir (Bulat)', 'KKTP', 'Status']];
         getFilteredSiswa().forEach((s, idx) => {
           const na = calcNilaiAkhirRapor(s.nisn);
