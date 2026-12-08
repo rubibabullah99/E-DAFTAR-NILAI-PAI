@@ -1176,8 +1176,46 @@
       return 'Fase C';
     }
 
-    // Boot
-    const SERVER_INITIAL_MODE = '<?= typeof initialMode !== "undefined" ? initialMode : "auto" ?>';
+    // Dual-Hosting Backend Adapter (GAS /exec + Vercel Native Fetch + Local IDE Preview)
+    const GAS_WEBAPP_EXEC_URL = 'https://script.google.com/macros/s/AKfycbzZo6sNoNSDrIDR3gwC3BXiBIr09rZLihrn_6UyUZ9F1_M1jFRx_eYoDwHmUY063mvw/exec';
+    window.__GAS_INITIAL_MODE__ = '';
+    const isGasEnv = typeof google !== 'undefined' && google.script && google.script.run;
+    const isWebHttpEnv = typeof window !== 'undefined'
+      && /^https?:$/i.test(window.location.protocol)
+      && !/^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+    function hasCloudBackend() {
+      return Boolean(isGasEnv || (isWebHttpEnv && GAS_WEBAPP_EXEC_URL));
+    }
+
+    function callBackend(action, args, onSuccess, onFailure) {
+      const safeArgs = Array.isArray(args) ? args : [];
+      if (isGasEnv) {
+        const runner = google.script.run
+          .withSuccessHandler(onSuccess || (() => {}))
+          .withFailureHandler(onFailure || ((err) => showToast('Gagal: ' + (err && err.message ? err.message : err))));
+        runner[action].apply(runner, safeArgs);
+        return;
+      }
+      fetch(GAS_WEBAPP_EXEC_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: action, args: safeArgs })
+      })
+        .then(async (resp) => {
+          const text = await resp.text();
+          const parsed = JSON.parse(text);
+          if (!parsed || parsed.ok === false) {
+            throw new Error((parsed && parsed.error) ? parsed.error : 'Permintaan ke server GAS gagal.');
+          }
+          if (onSuccess) onSuccess(parsed.data);
+        })
+        .catch((err) => {
+          if (onFailure) onFailure(err);
+          else showToast('Gagal menghubungi server: ' + (err && err.message ? err.message : err));
+        });
+    }
 
     function resolveInitialDeviceMode() {
       try {
@@ -1185,16 +1223,18 @@
         const urlMode = (params.get('mode') || '').toLowerCase();
         if (urlMode === 'hp' || urlMode === 'laptop' || urlMode === 'auto') return urlMode;
       } catch (e) {}
-      const srv = String(SERVER_INITIAL_MODE || '').toLowerCase();
+      const srv = String(window.__GAS_INITIAL_MODE__ || '').toLowerCase();
       if (srv === 'hp' || srv === 'laptop' || srv === 'auto') return srv;
       return 'auto';
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       setDeviceMode(resolveInitialDeviceMode());
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        google.script.run
-          .withSuccessHandler(data => {
+      if (hasCloudBackend()) {
+        callBackend(
+          'getInitialState',
+          [],
+          data => {
             APP_STATE = data;
             if (data.identitas && data.identitas.semesterAktif) {
               currentSemester = String(data.identitas.semesterAktif);
@@ -1204,11 +1244,12 @@
               document.getElementById('linkSpreadsheetDb').href = data.spreadsheetUrl;
             }
             renderAll();
-          })
-          .withFailureHandler(err => {
-            showToast('Gagal memuat data: ' + err.message);
-          })
-          .getInitialState();
+          },
+          err => {
+            showToast('Gagal memuat data: ' + (err && err.message ? err.message : err));
+            renderAll();
+          }
+        );
       } else {
         // Fallback preview mode di browser lokal tanpa server GAS
         renderAll();
@@ -1287,8 +1328,8 @@
       });
       APP_STATE.identitas.semesterAktif = currentSemester;
       renderAll();
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('Identitas sekolah tersimpan!')).saveIdentitas(APP_STATE.identitas);
+      if (hasCloudBackend()) {
+        callBackend('saveIdentitas', [APP_STATE.identitas], () => showToast('Identitas sekolah tersimpan!'));
       } else {
         showToast('Identitas diperbarui (Mode Pratinjau)');
       }
@@ -1377,8 +1418,8 @@
     }
 
     function handleSaveKelas() {
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('Data kelas tersimpan!')).saveDataKelas(APP_STATE.siswaList);
+      if (hasCloudBackend()) {
+        callBackend('saveDataKelas', [APP_STATE.siswaList], () => showToast('Data kelas tersimpan!'));
       } else {
         showToast('Data kelas tersimpan!');
       }
@@ -1496,8 +1537,8 @@
     }
 
     function handleSaveTp() {
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('Daftar TP tersimpan & sinkron!')).saveTpList(APP_STATE.tpList);
+      if (hasCloudBackend()) {
+        callBackend('saveTpList', [APP_STATE.tpList], () => showToast('Daftar TP tersimpan & sinkron!'));
       } else {
         showToast('Daftar TP tersimpan!');
       }
@@ -1580,8 +1621,8 @@
     }
 
     function handleSaveAtp() {
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('ATP berhasil disimpan!')).saveAtpList(APP_STATE.atpList);
+      if (hasCloudBackend()) {
+        callBackend('saveAtpList', [APP_STATE.atpList], () => showToast('ATP berhasil disimpan!'));
       } else {
         showToast('ATP berhasil disimpan!');
       }
@@ -1699,8 +1740,8 @@
     }
 
     function handleSaveFormatif() {
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('Nilai Formatif tersimpan & sinkron ke SLM Sumatif!')).saveFormatifMap(APP_STATE.formatifMap);
+      if (hasCloudBackend()) {
+        callBackend('saveFormatifMap', [APP_STATE.formatifMap], () => showToast('Nilai Formatif tersimpan & sinkron ke SLM Sumatif!'));
       } else {
         showToast('Nilai Formatif tersimpan & sinkron ke SLM Sumatif!');
       }
@@ -1849,8 +1890,8 @@
     }
 
     function handleSaveSumatif() {
-      if (typeof google !== 'undefined' && google.script) {
-        google.script.run.withSuccessHandler(() => showToast('Nilai Sumatif tersimpan!')).saveSumatifMap(APP_STATE.sumatifMap);
+      if (hasCloudBackend()) {
+        callBackend('saveSumatifMap', [APP_STATE.sumatifMap], () => showToast('Nilai Sumatif tersimpan!'));
       } else {
         showToast('Nilai Sumatif tersimpan!');
       }
@@ -2033,15 +2074,17 @@
         ? 'Semua Kelas (1–6), Semua Nilai & Semua Semester (1–2)'
         : (scope === 'ACTIVE_CLASS' ? `Kelas ${currentKelas} (Smt 1–2)` : `Kelas ${currentKelas} Smt ${currentSemester}`);
 
-      if (typeof google !== 'undefined' && google.script) {
+      if (hasCloudBackend()) {
         showToast('Membuat backup (' + scopeMsg + ') ke Google Drive...');
-        google.script.run
-          .withSuccessHandler(res => {
+        callBackend(
+          'createBackupNow',
+          [scope, currentKelas, currentSemester],
+          res => {
             downloadTextFile(res.fileName, res.jsonContent);
             showToast('Backup tersimpan di Drive & terunduh: ' + res.fileName);
-          })
-          .withFailureHandler(err => showToast('Gagal backup: ' + err.message))
-          .createBackupNow(scope, currentKelas, currentSemester);
+          },
+          err => showToast('Gagal backup: ' + (err && err.message ? err.message : err))
+        );
       } else {
         const stamp = new Date().toISOString().slice(0, 10);
         const tag = scope === 'ALL_DATA' ? 'FULL_SEMUA_KELAS_SEMESTER' : `KELAS_${currentKelas}`;
@@ -2251,10 +2294,12 @@
       pendingRestorePayload = null;
       closeModal('modalRestore');
 
-      if (typeof google !== 'undefined' && google.script) {
+      if (hasCloudBackend()) {
         showToast('Menjalankan auto-backup & memulihkan data...');
-        google.script.run
-          .withSuccessHandler(res => {
+        callBackend(
+          'restoreBackupWithAutoBackup',
+          [JSON.stringify(payloadToSend), mode],
+          res => {
             APP_STATE = res.newState;
             if (APP_STATE.identitas && APP_STATE.identitas.semesterAktif) {
               currentSemester = String(APP_STATE.identitas.semesterAktif);
@@ -2262,9 +2307,9 @@
             }
             renderAll();
             showToast('Restore berhasil! Backup pengaman tersimpan di Drive: ' + res.safetyBackupFileName);
-          })
-          .withFailureHandler(err => showToast('Gagal restore backup: ' + err.message))
-          .restoreBackupWithAutoBackup(JSON.stringify(payloadToSend), mode);
+          },
+          err => showToast('Gagal restore backup: ' + (err && err.message ? err.message : err))
+        );
       } else {
         const dataObj = (payloadToSend && payloadToSend.data) ? payloadToSend.data : payloadToSend;
         if (mode === 'MERGE') {
@@ -2298,16 +2343,18 @@
       const scope = document.getElementById('resetScope').value;
       closeModal('modalReset');
 
-      if (typeof google !== 'undefined' && google.script) {
+      if (hasCloudBackend()) {
         showToast('Menjalankan auto-backup & reset...');
-        google.script.run
-          .withSuccessHandler(res => {
+        callBackend(
+          'resetDataWithAutoBackup',
+          [scope, currentKelas, currentSemester],
+          res => {
             APP_STATE = res.newState;
             renderAll();
             showToast('Auto-backup (' + res.backupFileName + ') selesai & data direset.');
-          })
-          .withFailureHandler(err => showToast('Gagal reset: ' + err.message))
-          .resetDataWithAutoBackup(scope, currentKelas, currentSemester);
+          },
+          err => showToast('Gagal reset: ' + (err && err.message ? err.message : err))
+        );
       } else {
         handleBackupNow();
         showToast('Reset lokal selesai (dengan auto-backup).');

@@ -17,13 +17,61 @@ const SHEET_NAMES = {
 
 function doGet(e) {
   ensureDatabaseInitialized_();
-  const viewMode = (e && e.parameter && e.parameter.mode) ? String(e.parameter.mode).toLowerCase() : 'auto';
-  const tpl = HtmlService.createTemplateFromFile('Index');
-  tpl.initialMode = viewMode;
-  return tpl.evaluate()
+  const viewMode = (e && e.parameter && e.parameter.mode) ? String(e.parameter.mode).toLowerCase() : '';
+  let htmlOut = HtmlService.createHtmlOutputFromFile('Index');
+  if (viewMode === 'hp' || viewMode === 'laptop' || viewMode === 'auto') {
+    const raw = htmlOut.getContent().replace(
+      "window.__GAS_INITIAL_MODE__ = '';",
+      "window.__GAS_INITIAL_MODE__ = '" + viewMode + "';"
+    );
+    htmlOut = HtmlService.createHtmlOutput(raw);
+  }
+  return htmlOut
     .setTitle('Aplikasi PAI SD - Perangkat & Penilaian (HP & Laptop)')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
+}
+
+/**
+ * Endpoint JSON RPC bebas CORS untuk Frontend Native Vercel (text/plain POST)
+ */
+function doPost(e) {
+  try {
+    ensureDatabaseInitialized_();
+    const rawBody = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const body = JSON.parse(rawBody);
+    const action = String(body.action || '').trim();
+    const args = Array.isArray(body.args) ? body.args : [];
+
+    const allowedActions = {
+      setupDatabase: setupDatabase,
+      getDatabaseInfo: getDatabaseInfo,
+      getInitialState: getInitialState,
+      saveIdentitas: saveIdentitas,
+      saveDataKelas: saveDataKelas,
+      saveTpList: saveTpList,
+      saveAtpList: saveAtpList,
+      saveFormatifMap: saveFormatifMap,
+      saveSumatifMap: saveSumatifMap,
+      createBackupNow: createBackupNow,
+      restoreBackupWithAutoBackup: restoreBackupWithAutoBackup,
+      resetDataWithAutoBackup: resetDataWithAutoBackup
+    };
+
+    if (!Object.prototype.hasOwnProperty.call(allowedActions, action)) {
+      throw new Error('Aksi API tidak dikenali: ' + action);
+    }
+
+    const result = allowedActions[action].apply(null, args);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, data: result }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    const errMsg = (err && err.message) ? err.message : String(err || 'Server Error');
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: errMsg }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
 
 /**
