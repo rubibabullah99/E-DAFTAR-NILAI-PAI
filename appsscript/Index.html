@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Perangkat & Penilaian PAI SD (GAS)</title>
+  <!-- SheetJS CDN untuk Download Template, Import & Export Excel (.xlsx/.csv) langsung di browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #1B365D;
+      --primary-light: #2B528C;
+      --accent: #0F766E;
+      --accent-soft: #CCFBF1;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #0F172A;
+      --muted: #475569;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --ok: #15803D;
+      --ok-soft: #DCFCE7;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+      padding-bottom: 76px;
+    }
+
+    /* Sticky Top Header (Mobile-First) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 14px 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .badge-fase {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Global Class & Semester Selector Bar */
+    .filter-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      position: sticky;
+      top: 52px;
+      z-index: 35;
+    }
+    .kelas-pills {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      min-width: 210px;
+    }
+    .kelas-pills::-webkit-scrollbar { display: none; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .smt-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      background: #F8FAFC;
+      min-height: 34px;
+    }
+
+    /* 8 Box Navigation Tabs (Scrollable Kotak Tabs) */
+    .tabs-wrapper {
+      background: #E2E8F0;
+      padding: 8px 10px;
+      overflow-x: auto;
+      display: flex;
+      gap: 6px;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs-wrapper::-webkit-scrollbar { display: none; }
+    .tab-box {
+      flex: 0 0 auto;
+      min-width: 96px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-box .tab-num {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .tab-box .tab-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 1px;
+    }
+    .tab-box.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(27,54,93,0.28);
+    }
+    .tab-box.active .tab-num { color: #CBD5E1; }
+    .tab-box.active .tab-lbl { color: #FFFFFF; }
+
+    /* Container & Cards */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 2px 0 0;
+    }
+
+    /* Action Bar for Download Template / Import / Export */
+    .io-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warn { background: var(--warn); color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; min-height: 32px; }
+
+    /* Form Grid (Mobile-First 1 col -> Desktop 2/3 col) */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 680px) {
+      .form-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 980px) {
+      .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      min-height: 40px;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(27,54,93,0.15);
+    }
+
+    /* Responsive Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #CBD5E1;
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    th.sub-hdr {
+      background: #D9E1F2;
+      color: #1B365D;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .font-bold { font-weight: 700; }
+
+    /* Numeric Score Input inside Table & Mobile Cards */
+    .score-input {
+      width: 58px;
+      padding: 6px 4px;
+      text-align: center;
+      border: 1px solid #94A3B8;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-height: 36px;
+    }
+    .score-input:focus {
+      border-color: var(--primary);
+      background: #EFF6FF;
+      outline: none;
+    }
+
+    /* Mobile Card View for Formatif & Sumatif on small screens */
+    .mobile-student-cards { display: block; }
+    .desktop-matrix-wrap { display: none; }
+    @media (min-width: 820px) {
+      .mobile-student-cards { display: none; }
+      .desktop-matrix-wrap { display: block; }
+    }
+
+    .student-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .student-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #E2E8F0;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .el-chip-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 7px;
+    }
+    .el-chip-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tp-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tp-mini-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 6px;
+      padding: 4px 6px;
+      min-width: 68px;
+    }
+    .tp-mini-field span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    /* Status Badges */
+    .badge-ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      display: inline-block;
+    }
+    .badge-warn {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 11px;
+      display: inline-block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (min-width: 720px) {
+      .stats-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .stat-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Modal Dialog */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      z-index: 80;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #F1F5F9;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    /* Explicit 2-Version Overrides (HP vs Laptop) */
+    body.force-mobile .mobile-student-cards { display: block !important; }
+    body.force-mobile .desktop-matrix-wrap { display: none !important; }
+    body.force-mobile .container { max-width: 480px; }
+    body.force-desktop .mobile-student-cards { display: none !important; }
+    body.force-desktop .desktop-matrix-wrap { display: block !important; }
+    body.force-desktop .container { max-width: 1280px; }
+
+    /* Print Styles (No Kop Surat unless requested; clean report table) */
+    @media print {
+      .topbar, .filter-bar, .tabs-wrapper, .io-bar, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .mobile-student-cards { display: none !important; }
+      .desktop-matrix-wrap { display: block !important; }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div>
+        <div class="brand-title">PAI & Budi Pekerti SD</div>
+        <div class="brand-sub" id="hdrSekolah">Memuat data sekolah...</div>
+      </div>
+      <span class="badge-fase" id="hdrFaseBadge">Kelas 6 • Fase C • Smt 1</span>
+    </div>
+  </header>
+
+  <!-- Sticky Global Class (1-6) & Semester Selector -->
+  <div class="filter-bar">
+    <div class="kelas-pills" id="kelasPills">
+      <button class="pill-btn" data-kelas="1" onclick="selectKelas('1')">Kls 1</button>
+      <button class="pill-btn" data-kelas="2" onclick="selectKelas('2')">Kls 2</button>
+      <button class="pill-btn" data-kelas="3" onclick="selectKelas('3')">Kls 3</button>
+      <button class="pill-btn" data-kelas="4" onclick="selectKelas('4')">Kls 4</button>
+      <button class="pill-btn" data-kelas="5" onclick="selectKelas('5')">Kls 5</button>
+      <button class="pill-btn active" data-kelas="6" onclick="selectKelas('6')">Kls 6</button>
+    </div>
+    
+    <div class="mode-switch no-print" title="Pilih Versi Tampilan: Otomatis, Versi HP, atau Versi Laptop">
+      <button class="mode-btn active" id="btnModeAuto" onclick="setDeviceMode('auto')">Auto</button>
+      <button class="mode-btn" id="btnModeHp" onclick="setDeviceMode('hp')">Versi HP</button>
+      <button class="mode-btn" id="btnModeLaptop" onclick="setDeviceMode('laptop')">Versi Laptop</button>
+    </div>
+
+    <select id="selectSemester" class="smt-select" onchange="selectSemester(this.value)">
+      <option value="1">Semester 1</option>
+      <option value="2">Semester 2</option>
+    </select>
+  </div>
+
+  <!-- 8 Box Navigation Tabs -->
+  <nav class="tabs-wrapper" id="tabsNav">
+    <div class="tab-box active" data-tab="1" onclick="switchTab(1)">
+      <span class="tab-num">Tab 1</span>
+      <span class="tab-lbl">Identitas</span>
+    </div>
+    <div class="tab-box" data-tab="2" onclick="switchTab(2)">
+      <span class="tab-num">Tab 2</span>
+      <span class="tab-lbl">Data Kelas</span>
+    </div>
+    <div class="tab-box" data-tab="3" onclick="switchTab(3)">
+      <span class="tab-num">Tab 3</span>
+      <span class="tab-lbl">TP</span>
+    </div>
+    <div class="tab-box" data-tab="4" onclick="switchTab(4)">
+      <span class="tab-num">Tab 4</span>
+      <span class="tab-lbl">ATP</span>
+    </div>
+    <div class="tab-box" data-tab="5" onclick="switchTab(5)">
+      <span class="tab-num">Tab 5</span>
+      <span class="tab-lbl">Formatif</span>
+    </div>
+    <div class="tab-box" data-tab="6" onclick="switchTab(6)">
+      <span class="tab-num">Tab 6</span>
+      <span class="tab-lbl">Sumatif</span>
+    </div>
+    <div class="tab-box" data-tab="7" onclick="switchTab(7)">
+      <span class="tab-num">Tab 7</span>
+      <span class="tab-lbl">Nilai Akhir</span>
+    </div>
+    <div class="tab-box" data-tab="8" onclick="switchTab(8)">
+      <span class="tab-num">Tab 8</span>
+      <span class="tab-lbl">Rekap & Backup</span>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: IDENTITAS SEKOLAH ==================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 1: Identitas Sekolah & Pengaturan Kurikulum</h2>
+            <p class="card-sub">Acuan CP BKPDM No. 20 Tahun 2026 • 4 JP/Pertemuan • 18 Pertemuan (72 JP)/Semester</p>
+          </div>
+          <button class="btn btn-primary" onclick="handleSaveIdentitas()">Simpan Identitas</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nama Sekolah</label>
+            <input type="text" id="id_namaSekolah" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>NPSN</label>
+            <input type="text" id="id_npsn" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Alamat Sekolah</label>
+            <input type="text" id="id_alamatSekolah" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Tahun Ajaran</label>
+            <input type="text" id="id_tahunAjaran" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Nama Kepala Sekolah</label>
+            <input type="text" id="id_kepalaSekolah" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>NIP Kepala Sekolah</label>
+            <input type="text" id="id_nipKepsek" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Nama Guru PAI & Budi Pekerti</label>
+            <input type="text" id="id_guruPai" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>NIP Guru PAI</label>
+            <input type="text" id="id_nipGuru" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label>Batas KKTP (Nilai Minimal Tuntas)</label>
+            <input type="number" id="id_kktp" class="form-control" min="0" max="100" />
+          </div>
+          <div class="form-group">
+            <label>Aturan JP & Pertemuan per Semester</label>
+            <input type="text" class="form-control" value="4 JP / Pertemuan | 18 Pertemuan = 72 JP / Semester (36 Pertemuan / Tahun)" readonly style="background:#F1F5F9;font-weight:600;" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATA KELAS ==================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 2: Data Kelas & Peserta Didik (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">Mendukung 6 Kelas SD (Fase A: Kls 1–2, Fase B: Kls 3–4, Fase C: Kls 5–6) — Editable</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-accent btn-sm" onclick="openSiswaModal()">+ Tambah Siswa</button>
+            <button class="btn btn-primary btn-sm" onclick="handleSaveKelas()">Simpan Data Kelas</button>
+          </div>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('KELAS')">Download Template</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import Excel/CSV
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'KELAS')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('KELAS')">Export Excel</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Kelas</th>
+                <th>Fase</th>
+                <th>Rombel</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>L/P</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyKelas"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TP ==================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 3: Tujuan Pembelajaran / TP (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">Kolom Kelas & Semester terpisah • KKO • Alokasi JP & Pertemuan sinkron ATP</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-accent btn-sm" onclick="openTpModal()">+ Tambah TP</button>
+            <button class="btn btn-primary btn-sm" onclick="handleSaveTp()">Simpan TP</button>
+          </div>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('TP')">Download Template TP</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import TP
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'TP')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('TP')">Export TP</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Elemen</th>
+                <th>Level SOLO</th>
+                <th>Kode TP</th>
+                <th>Ringkas</th>
+                <th>Kelas</th>
+                <th>Smt</th>
+                <th>Tujuan Pembelajaran (TP)</th>
+                <th>IKTP</th>
+                <th>KKO</th>
+                <th>Fokus Materi</th>
+                <th>JP</th>
+                <th>Pertemuan</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyTp"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ATP ==================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 4: Alur Tujuan Pembelajaran / ATP (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub" id="atpQuotaSummary">Kuota Semester: 0 / 72 JP (0 / 18 Pertemuan @ 4 JP)</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-accent btn-sm" onclick="openAtpModal()">+ Tambah ATP</button>
+            <button class="btn btn-primary btn-sm" onclick="handleSaveAtp()">Simpan ATP</button>
+          </div>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('ATP')">Download Template ATP</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import ATP
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'ATP')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('ATP')">Export ATP</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">Cetak Pratinjau</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>SOLO</th>
+                <th>Kode TP</th>
+                <th>Tujuan Pembelajaran</th>
+                <th>Fokus Materi</th>
+                <th>Cakupan Materi</th>
+                <th>Kelas</th>
+                <th>Smt</th>
+                <th>Alokasi (JP)</th>
+                <th>Pertemuan</th>
+                <th>Dimensi Profil Lulusan</th>
+                <th class="no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAtp"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: FORMATIF ==================== -->
+    <section id="tab-5" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 5: Penilaian Formatif (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">5 Elemen Ringkas (AQH, AKD, AKL, FKH, SPI) • Input tunggal per TP otomatis masuk ke SLM Sumatif</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="handleSaveFormatif()">Simpan Formatif</button>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('FORMATIF')">Download Template Formatif</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import Formatif
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'FORMATIF')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('FORMATIF')">Export Formatif</button>
+        </div>
+
+        <!-- Mobile-First Student Cards -->
+        <div id="mobileFormatifCards" class="mobile-student-cards"></div>
+
+        <!-- Desktop Matrix Table -->
+        <div class="table-wrap desktop-matrix-wrap">
+          <table id="tableFormatifDesktop"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: SUMATIF ==================== -->
+    <section id="tab-6" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 6: Penilaian Sumatif (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">SLM (rincian TP per elemen AQH, AKD, AKL, FKH, SPI) otomatis dari Formatif + STS + SAS → N.A Sumatif (Bulat)</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="handleSaveSumatif()">Simpan Sumatif</button>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('SUMATIF')">Download Template Sumatif</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import Sumatif
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'SUMATIF')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('SUMATIF')">Export Sumatif</button>
+        </div>
+
+        <!-- Mobile-First Sumatif Cards -->
+        <div id="mobileSumatifCards" class="mobile-student-cards"></div>
+
+        <!-- Desktop Sumatif Table -->
+        <div class="table-wrap desktop-matrix-wrap">
+          <table id="tableSumatifDesktop"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: NILAI AKHIR ==================== -->
+    <section id="tab-7" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 7: Nilai Akhir Rapor (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">Rata-rata otomatis Formatif & Sumatif (dibulatkan tanpa koma) + Status Tuntas/Belum Tuntas sesuai KKTP</p>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm no-print" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+
+        <div class="io-bar no-print">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate('NILAI_AKHIR')">Download Template Nilai Akhir</button>
+          <label class="btn btn-outline btn-sm" style="margin:0;">
+            Import Nilai Akhir
+            <input type="file" accept=".xlsx,.xls,.csv" hidden onchange="importFile(event, 'NILAI_AKHIR')" />
+          </label>
+          <button class="btn btn-outline btn-sm" onclick="exportTab('NILAI_AKHIR')">Export Nilai Akhir</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NISN</th>
+                <th>Nama Siswa</th>
+                <th>Rata-rata Formatif</th>
+                <th>N.A Sumatif</th>
+                <th>Nilai Akhir (Bulat)</th>
+                <th>KKTP</th>
+                <th>Status Ketuntasan</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyNilaiAkhir"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: REKAP, BACKUP & RESET ==================== -->
+    <section id="tab-8" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tab 8: Rekapitulasi Capaian (<span class="lbl-kelas-smt"></span>)</h2>
+            <p class="card-sub">Ringkasan ketuntasan siswa, distribusi JP/pertemuan, Backup Drive, dan Reset aman</p>
+          </div>
+          <button class="btn btn-outline btn-sm no-print" onclick="window.print()">Cetak Rekap</button>
+        </div>
+
+        <div class="stats-grid" id="rekapStatsGrid"></div>
+
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Elemen</th>
+                <th>Nama Elemen</th>
+                <th>Jumlah TP</th>
+                <th>Total Pertemuan</th>
+                <th>Total JP</th>
+                <th>Rata-rata SLM Kelas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyRekapElemen"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Backup, Restore & Safe Reset Card (Global Semua Kelas & Semua Semester) -->
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pusat Backup, Upload Restore & Reset (Semua Kelas 1–6 & Semua Semester 1–2)</h2>
+            <p class="card-sub">Tidak terbatas pada tab kelas aktif di atas — Backup & Restore mencakup <b>Seluruh Kelas (1–6), Seluruh Semester (1 & 2), Identitas, TP, ATP, Nilai Formatif, Sumatif, dan Nilai Akhir</b>.</p>
+          </div>
+          <span class="badge-ok" style="font-size:11.5px;padding:5px 10px;">Cakupan Utama: Semua Data (Kls 1–6 • Smt 1–2)</span>
+        </div>
+
+        <!-- Ringkasan Live Seluruh Database (Lintas Kelas 1-6 & Semester 1-2) -->
+        <div id="globalBackupStatsBar" style="background:#F0FDF4;border:1px solid #BBF7D0;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#14532D;">
+          Memuat ringkasan seluruh data Kelas 1–6 & Semester 1–2...
+        </div>
+
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="form-group">
+            <label>Pilih Cakupan Backup yang Akan Disimpan</label>
+            <select id="backupScopeSelect" class="form-control" style="font-weight:700;border-color:var(--accent);">
+              <option value="ALL_DATA" selected>🌟 Backup SEMUA DATA (Semua Kelas 1–6, Semua Nilai & Semua Semester 1–2) — Utama</option>
+              <option value="ACTIVE_CLASS">Backup Khusus Kelas Aktif Saja (Semester 1 & 2)</option>
+              <option value="ACTIVE_CLASS_SMT">Backup Khusus Kelas & Semester Aktif Saja</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <div style="font-size:12px;color:var(--muted);background:#F8FAFC;border:1px solid var(--border);border-radius:8px;padding:8px 10px;width:100%;">
+              💡 <b>Tips:</b> Gunakan <b>Backup SEMUA DATA</b> agar 1 file <code>.json</code> menyimpan utuh seluruh kelas, siswa, TP/ATP, dan nilai lintas semester sekaligus.
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+          <button class="btn btn-accent" onclick="handleBackupNow()">Backup Sekarang ke Drive + Unduh (.json)</button>
+          <label class="btn btn-primary" style="margin:0;cursor:pointer;">
+            Upload / Restore Backup (.json Semua Data / Per Kelas)
+            <input type="file" id="inputRestoreBackup" accept=".json,application/json" hidden onchange="handleSelectBackupFile(event)" />
+          </label>
+          <button class="btn btn-outline" onclick="exportFullExcelAllClasses()">Export Excel Semua Kelas & Nilai (.xlsx)</button>
+          <a id="linkSpreadsheetDb" href="#" target="_blank" class="btn btn-outline">Buka Google Sheets Database</a>
+        </div>
+
+        <div style="background:var(--danger-soft);border:1px solid #FCA5A5;border-radius:10px;padding:12px;">
+          <div style="font-weight:700;color:var(--danger);margin-bottom:6px;">Zona Reset Data (Otomatis Backup Sebelum Hapus)</div>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <div class="form-group">
+              <label>Pilih Cakupan Reset</label>
+              <select id="resetScope" class="form-control">
+                <option value="FORMATIF">Reset Nilai Formatif (Kelas & Semester Aktif)</option>
+                <option value="SUMATIF">Reset Nilai Sumatif (Kelas & Semester Aktif)</option>
+                <option value="KELAS">Reset Siswa & Nilai pada Kelas Aktif</option>
+                <option value="TP_ATP_DEFAULT">Kembalikan TP & ATP ke Bawaan Semua Fase (A, B, C)</option>
+                <option value="ALL">Reset Seluruh Data Siswa & Nilai (Semua Kelas)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-danger" onclick="openResetConfirmModal()">Mulai Proses Reset Aman...</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Tambah/Edit Siswa -->
+  <div class="modal-backdrop" id="modalSiswa">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--primary);" id="modalSiswaTitle">Tambah Peserta Didik</h3>
+      <input type="hidden" id="editSiswaIndex" value="-1" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kelas (1 - 6)</label>
+          <select id="mSiswaKelas" class="form-control">
+            <option value="1">Kelas 1 (Fase A)</option>
+            <option value="2">Kelas 2 (Fase A)</option>
+            <option value="3">Kelas 3 (Fase B)</option>
+            <option value="4">Kelas 4 (Fase B)</option>
+            <option value="5">Kelas 5 (Fase C)</option>
+            <option value="6">Kelas 6 (Fase C)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Rombel (Contoh: 6A)</label>
+          <input type="text" id="mSiswaRombel" class="form-control" placeholder="6A" />
+        </div>
+        <div class="form-group">
+          <label>NISN</label>
+          <input type="text" id="mSiswaNisn" class="form-control" placeholder="014xxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>Jenis Kelamin</label>
+          <select id="mSiswaJk" class="form-control">
+            <option value="L">Laki-laki (L)</option>
+            <option value="P">Perempuan (P)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label>Nama Lengkap Siswa</label>
+        <input type="text" id="mSiswaNama" class="form-control" placeholder="Nama lengkap siswa" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('modalSiswa')">Batal</button>
+        <button class="btn btn-primary" onclick="saveSiswaFromModal()">Simpan Siswa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit TP -->
+  <div class="modal-backdrop" id="modalTp">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--primary);" id="modalTpTitle">Tambah Tujuan Pembelajaran (TP)</h3>
+      <input type="hidden" id="editTpIndex" value="-1" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Elemen PAI</label>
+          <select id="mTpElemen" class="form-control">
+            <option value="AQH">AQH (Al-Qur'an Hadis)</option>
+            <option value="AKD">AKD (Akidah)</option>
+            <option value="AKL">AKL (Akhlak)</option>
+            <option value="FKH">FKH (Fikih)</option>
+            <option value="SPI">SPI (Sejarah Peradaban Islam)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Level SOLO</label>
+          <select id="mTpSolo" class="form-control">
+            <option value="Unistructural">Unistructural</option>
+            <option value="Multistructural">Multistructural</option>
+            <option value="Relational">Relational</option>
+            <option value="Extended Abstract">Extended Abstract</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kode TP (Contoh: TP-AQH-6)</label>
+          <input type="text" id="mTpKode" class="form-control" placeholder="TP-AQH-6" />
+        </div>
+        <div class="form-group">
+          <label>Kode Ringkas (Contoh: TP 6)</label>
+          <input type="text" id="mTpRingkas" class="form-control" placeholder="TP 6" />
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <select id="mTpKelas" class="form-control">
+            <option value="1">1</option><option value="2">2</option>
+            <option value="3">3</option><option value="4">4</option>
+            <option value="5">5</option><option value="6">6</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="mTpSmt" class="form-control">
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>KKO</label>
+          <input type="text" id="mTpKko" class="form-control" placeholder="Menjelaskan, Menghubungkan" />
+        </div>
+        <div class="form-group">
+          <label>Estimasi Pertemuan (@ 4 JP)</label>
+          <input type="number" id="mTpPertemuan" class="form-control" min="1" max="18" value="2" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Fokus Materi</label>
+        <input type="text" id="mTpFokus" class="form-control" />
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Rumusan Tujuan Pembelajaran (TP)</label>
+        <textarea id="mTpRumusan" class="form-control" rows="2"></textarea>
+      </div>
+      <div class="form-group" style="margin-top:8px;">
+        <label>Indikator Ketercapaian Tujuan Pembelajaran (IKTP)</label>
+        <textarea id="mTpIktp" class="form-control" rows="2"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('modalTp')">Batal</button>
+        <button class="btn btn-primary" onclick="saveTpFromModal()">Simpan ke Daftar TP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pratinjau & Konfirmasi Upload / Restore Backup JSON -->
+  <div class="modal-backdrop" id="modalRestore">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--primary);">Pulihkan Data dari File Backup (.json)</h3>
+      <p style="font-size:13px;color:var(--text);margin-bottom:10px;">
+        Sistem akan <strong>otomatis mencadangkan (auto-backup)</strong> data Anda saat ini ke Google Drive terlebih dahulu sebelum memulihkan file berikut:
+      </p>
+      <div id="restorePreviewBox" style="background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:12px;"></div>
+      <div class="form-group">
+        <label>Metode Pemulihan (Restore — Berlaku untuk Semua Kelas & Semua Semester di File)</label>
+        <select id="restoreModeSelect" class="form-control">
+          <option value="REPLACE">Pulihkan Penuh Semua Data (Semua Kelas 1–6, Nilai & Semester sesuai File Backup)</option>
+          <option value="MERGE">Gabungkan (Merge) ke Data Saat Ini (Cocok jika Meng-upload Backup Per Kelas)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn btn-outline" onclick="cancelRestoreModal()">Batal</button>
+        <button class="btn btn-primary" id="btnConfirmRestore" onclick="executeConfirmedRestore()">Auto-Backup & Pulihkan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Ganda Reset Data -->
+  <div class="modal-backdrop" id="modalReset">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:var(--danger);">Konfirmasi Ganda Reset Data</h3>
+      <p style="font-size:13px;color:var(--text);">
+        Sistem akan <strong>otomatis membuat file Backup</strong> terlebih dahulu ke Google Drive sebelum menghapus data sesuai pilihan Anda:
+        <br><strong id="resetTargetDesc" style="color:var(--primary);"></strong>
+      </p>
+      <div class="form-group">
+        <label>Ketik <strong>RESET</strong> di bawah ini untuk mengonfirmasi:</label>
+        <input type="text" id="resetConfirmInput" class="form-control" placeholder="Ketik RESET" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeModal('modalReset')">Batal</button>
+        <button class="btn btn-danger" onclick="executeConfirmedReset()">Auto-Backup & Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ELEMEN_ORDER = ['AQH', 'AKD', 'AKL', 'FKH', 'SPI'];
+    const ELEMEN_FULL = {
+      AQH: "Al-Qur'an Hadis",
+      AKD: 'Akidah',
+      AKL: 'Akhlak',
+      FKH: 'Fikih',
+      SPI: 'Sejarah Peradaban Islam'
+    };
+
+    let APP_STATE = {
+      identitas: {},
+      siswaList: [],
+      tpList: [],
+      atpList: [],
+      formatifMap: {},
+      sumatifMap: {}
+    };
+
+    let currentKelas = '6';
+    let currentSemester = '1';
+    let currentTab = 1;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3000);
+    }
+
+    function roundInt(val) {
+      if (val === null || val === undefined || isNaN(val)) return 0;
+      return Math.round(Number(val));
+    }
+
+    function getFase(k) {
+      if (k === '1' || k === '2') return 'Fase A';
+      if (k === '3' || k === '4') return 'Fase B';
+      return 'Fase C';
+    }
+
+    // Boot
+    const SERVER_INITIAL_MODE = '<?= typeof initialMode !== "undefined" ? initialMode : "auto" ?>';
+
+    function resolveInitialDeviceMode() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const urlMode = (params.get('mode') || '').toLowerCase();
+        if (urlMode === 'hp' || urlMode === 'laptop' || urlMode === 'auto') return urlMode;
+      } catch (e) {}
+      const srv = String(SERVER_INITIAL_MODE || '').toLowerCase();
+      if (srv === 'hp' || srv === 'laptop' || srv === 'auto') return srv;
+      return 'auto';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setDeviceMode(resolveInitialDeviceMode());
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(data => {
+            APP_STATE = data;
+            if (data.identitas && data.identitas.semesterAktif) {
+              currentSemester = String(data.identitas.semesterAktif);
+              document.getElementById('selectSemester').value = currentSemester;
+            }
+            if (data.spreadsheetUrl) {
+              document.getElementById('linkSpreadsheetDb').href = data.spreadsheetUrl;
+            }
+            renderAll();
+          })
+          .withFailureHandler(err => {
+            showToast('Gagal memuat data: ' + err.message);
+          })
+          .getInitialState();
+      } else {
+        // Fallback preview mode di browser lokal tanpa server GAS
+        renderAll();
+      }
+    });
+
+
+    let currentDeviceMode = 'auto';
+    function setDeviceMode(mode) {
+      currentDeviceMode = mode;
+      document.body.classList.remove('force-mobile', 'force-desktop');
+      if (mode === 'hp') document.body.classList.add('force-mobile');
+      if (mode === 'laptop') document.body.classList.add('force-desktop');
+      document.getElementById('btnModeAuto').classList.toggle('active', mode === 'auto');
+      document.getElementById('btnModeHp').classList.toggle('active', mode === 'hp');
+      document.getElementById('btnModeLaptop').classList.toggle('active', mode === 'laptop');
+    }
+
+    function selectKelas(k) {
+      currentKelas = String(k);
+      document.querySelectorAll('#kelasPills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.kelas === currentKelas);
+      });
+      renderAll();
+    }
+
+    function selectSemester(s) {
+      currentSemester = String(s);
+      renderAll();
+    }
+
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      document.querySelectorAll('#tabsNav .tab-box').forEach(box => {
+        box.classList.toggle('active', Number(box.dataset.tab) === tabNum);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + tabNum).classList.add('active');
+      renderAll();
+    }
+
+    function renderAll() {
+      const fase = getFase(currentKelas);
+      document.getElementById('hdrSekolah').textContent = (APP_STATE.identitas.namaSekolah || 'SDN Pelita Jaya') + ' • TA ' + (APP_STATE.identitas.tahunAjaran || '2026/2027');
+      document.getElementById('hdrFaseBadge').textContent = `Kelas ${currentKelas} • ${fase} • Smt ${currentSemester}`;
+      document.querySelectorAll('.lbl-kelas-smt').forEach(el => {
+        el.textContent = `Kelas ${currentKelas} (${fase}) — Semester ${currentSemester}`;
+      });
+
+      renderTab1Identitas();
+      renderTab2Kelas();
+      renderTab3Tp();
+      renderTab4Atp();
+      renderTab5Formatif();
+      renderTab6Sumatif();
+      renderTab7NilaiAkhir();
+      renderTab8Rekap();
+    }
+
+    /* ---------------- TAB 1: IDENTITAS ---------------- */
+    function renderTab1Identitas() {
+      const id = APP_STATE.identitas || {};
+      const fields = ['namaSekolah', 'npsn', 'alamatSekolah', 'tahunAjaran', 'kepalaSekolah', 'nipKepsek', 'guruPai', 'nipGuru', 'kktp'];
+      fields.forEach(f => {
+        const el = document.getElementById('id_' + f);
+        if (el && document.activeElement !== el) {
+          el.value = id[f] || (f === 'kktp' ? '75' : '');
+        }
+      });
+    }
+
+    function handleSaveIdentitas() {
+      const fields = ['namaSekolah', 'npsn', 'alamatSekolah', 'tahunAjaran', 'kepalaSekolah', 'nipKepsek', 'guruPai', 'nipGuru', 'kktp'];
+      fields.forEach(f => {
+        APP_STATE.identitas[f] = document.getElementById('id_' + f).value;
+      });
+      APP_STATE.identitas.semesterAktif = currentSemester;
+      renderAll();
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('Identitas sekolah tersimpan!')).saveIdentitas(APP_STATE.identitas);
+      } else {
+        showToast('Identitas diperbarui (Mode Pratinjau)');
+      }
+    }
+
+    /* ---------------- TAB 2: DATA KELAS ---------------- */
+    function getFilteredSiswa() {
+      return APP_STATE.siswaList.filter(s => String(s.kelas) === currentKelas);
+    }
+
+    function renderTab2Kelas() {
+      const list = getFilteredSiswa();
+      const tbody = document.getElementById('tbodyKelas');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:18px;color:#64748B;">Belum ada peserta didik pada Kelas ${currentKelas}. Klik <b>+ Tambah Siswa</b> atau <b>Import Excel/CSV</b>.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((s, idx) => {
+        const globalIdx = APP_STATE.siswaList.indexOf(s);
+        return `
+          <tr>
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="text-center">Kelas ${s.kelas}</td>
+            <td class="text-center">${s.fase || getFase(s.kelas)}</td>
+            <td class="text-center">${s.rombel || '-'}</td>
+            <td class="text-center">${s.nisn}</td>
+            <td class="text-left font-bold">${s.nama}</td>
+            <td class="text-center">${s.jk}</td>
+            <td class="text-center no-print">
+              <button class="btn btn-outline btn-sm" onclick="openSiswaModal(${globalIdx})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteSiswa(${globalIdx})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openSiswaModal(globalIdx = -1) {
+      document.getElementById('editSiswaIndex').value = globalIdx;
+      if (globalIdx >= 0) {
+        const s = APP_STATE.siswaList[globalIdx];
+        document.getElementById('modalSiswaTitle').textContent = 'Edit Peserta Didik';
+        document.getElementById('mSiswaKelas').value = s.kelas;
+        document.getElementById('mSiswaRombel').value = s.rombel;
+        document.getElementById('mSiswaNisn').value = s.nisn;
+        document.getElementById('mSiswaNama').value = s.nama;
+        document.getElementById('mSiswaJk').value = s.jk;
+      } else {
+        document.getElementById('modalSiswaTitle').textContent = 'Tambah Peserta Didik';
+        document.getElementById('mSiswaKelas').value = currentKelas;
+        document.getElementById('mSiswaRombel').value = currentKelas + 'A';
+        document.getElementById('mSiswaNisn').value = '';
+        document.getElementById('mSiswaNama').value = '';
+        document.getElementById('mSiswaJk').value = 'L';
+      }
+      document.getElementById('modalSiswa').classList.add('open');
+    }
+
+    function saveSiswaFromModal() {
+      const idx = Number(document.getElementById('editSiswaIndex').value);
+      const k = document.getElementById('mSiswaKelas').value;
+      const obj = {
+        id: idx >= 0 ? APP_STATE.siswaList[idx].id : ('SIS-' + Date.now()),
+        kelas: k,
+        fase: getFase(k),
+        rombel: document.getElementById('mSiswaRombel').value.trim(),
+        nisn: document.getElementById('mSiswaNisn').value.trim(),
+        nama: document.getElementById('mSiswaNama').value.trim(),
+        jk: document.getElementById('mSiswaJk').value
+      };
+      if (!obj.nama || !obj.nisn) {
+        showToast('Nama dan NISN wajib diisi!');
+        return;
+      }
+      if (idx >= 0) APP_STATE.siswaList[idx] = obj;
+      else APP_STATE.siswaList.push(obj);
+      closeModal('modalSiswa');
+      renderAll();
+      handleSaveKelas();
+    }
+
+    function deleteSiswa(globalIdx) {
+      APP_STATE.siswaList.splice(globalIdx, 1);
+      renderAll();
+      handleSaveKelas();
+    }
+
+    function handleSaveKelas() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('Data kelas tersimpan!')).saveDataKelas(APP_STATE.siswaList);
+      } else {
+        showToast('Data kelas tersimpan!');
+      }
+    }
+
+    /* ---------------- TAB 3: TP ---------------- */
+    function getFilteredTp() {
+      return APP_STATE.tpList.filter(t => String(t.kelas) === currentKelas && String(t.semester) === currentSemester);
+    }
+
+    function renderTab3Tp() {
+      const list = getFilteredTp();
+      const tbody = document.getElementById('tbodyTp');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="text-center" style="padding:18px;color:#64748B;">Belum ada TP untuk Kelas ${currentKelas} Semester ${currentSemester}. Klik <b>+ Tambah TP</b> atau <b>Import TP</b>.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((t, idx) => {
+        const gIdx = APP_STATE.tpList.indexOf(t);
+        return `
+          <tr>
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="text-center font-bold">${t.elemenKode}</td>
+            <td class="text-center">${t.levelSolo}</td>
+            <td class="text-center font-bold">${t.kodeTp}</td>
+            <td class="text-center">${t.kodeRingkas}</td>
+            <td class="text-center">${t.kelas}</td>
+            <td class="text-center">${t.semester}</td>
+            <td class="text-left" style="min-width:220px;">${t.tp}</td>
+            <td class="text-left" style="min-width:220px;white-space:pre-line;">${t.iktp}</td>
+            <td class="text-center">${t.kko}</td>
+            <td class="text-left">${t.fokusMateri}</td>
+            <td class="text-center font-bold">${t.pertemuan * 4} JP</td>
+            <td class="text-center">${t.pertemuan} Pert.</td>
+            <td class="text-center no-print">
+              <button class="btn btn-outline btn-sm" onclick="openTpModal(${gIdx})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTp(${gIdx})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTpModal(gIdx = -1) {
+      document.getElementById('editTpIndex').value = gIdx;
+      if (gIdx >= 0) {
+        const t = APP_STATE.tpList[gIdx];
+        document.getElementById('modalTpTitle').textContent = 'Edit Tujuan Pembelajaran';
+        document.getElementById('mTpElemen').value = t.elemenKode;
+        document.getElementById('mTpSolo').value = t.levelSolo;
+        document.getElementById('mTpKode').value = t.kodeTp;
+        document.getElementById('mTpRingkas').value = t.kodeRingkas;
+        document.getElementById('mTpKelas').value = t.kelas;
+        document.getElementById('mTpSmt').value = t.semester;
+        document.getElementById('mTpKko').value = t.kko;
+        document.getElementById('mTpPertemuan').value = t.pertemuan;
+        document.getElementById('mTpFokus').value = t.fokusMateri;
+        document.getElementById('mTpRumusan').value = t.tp;
+        document.getElementById('mTpIktp').value = t.iktp;
+      } else {
+        document.getElementById('modalTpTitle').textContent = 'Tambah Tujuan Pembelajaran';
+        document.getElementById('mTpElemen').value = 'AQH';
+        document.getElementById('mTpSolo').value = 'Unistructural';
+        document.getElementById('mTpKode').value = '';
+        document.getElementById('mTpRingkas').value = '';
+        document.getElementById('mTpKelas').value = currentKelas;
+        document.getElementById('mTpSmt').value = currentSemester;
+        document.getElementById('mTpKko').value = '';
+        document.getElementById('mTpPertemuan').value = 2;
+        document.getElementById('mTpFokus').value = '';
+        document.getElementById('mTpRumusan').value = '';
+        document.getElementById('mTpIktp').value = '';
+      }
+      document.getElementById('modalTp').classList.add('open');
+    }
+
+    function saveTpFromModal() {
+      const idx = Number(document.getElementById('editTpIndex').value);
+      const elCode = document.getElementById('mTpElemen').value;
+      const pert = Number(document.getElementById('mTpPertemuan').value || 1);
+      const kode = document.getElementById('mTpKode').value.trim();
+      const ringkas = document.getElementById('mTpRingkas').value.trim() || ('TP ' + (kode.match(/(\d+)$/)?.[1] || '1'));
+      const obj = {
+        no: idx >= 0 ? APP_STATE.tpList[idx].no : (APP_STATE.tpList.length + 1),
+        elemenKode: elCode,
+        elemenNama: ELEMEN_FULL[elCode],
+        levelSolo: document.getElementById('mTpSolo').value,
+        kodeTp: kode,
+        kodeRingkas: ringkas,
+        kelas: document.getElementById('mTpKelas').value,
+        semester: document.getElementById('mTpSmt').value,
+        tp: document.getElementById('mTpRumusan').value.trim(),
+        iktp: document.getElementById('mTpIktp').value.trim(),
+        kko: document.getElementById('mTpKko').value.trim(),
+        fokusMateri: document.getElementById('mTpFokus').value.trim(),
+        cakupanMateri: ELEMEN_FULL[elCode],
+        jp: pert * 4,
+        pertemuan: pert
+      };
+      if (!obj.kodeTp || !obj.tp) {
+        showToast('Kode TP dan rumusan TP wajib diisi!');
+        return;
+      }
+      if (idx >= 0) APP_STATE.tpList[idx] = obj;
+      else APP_STATE.tpList.push(obj);
+      closeModal('modalTp');
+      renderAll();
+      handleSaveTp();
+    }
+
+    function deleteTp(gIdx) {
+      APP_STATE.tpList.splice(gIdx, 1);
+      renderAll();
+      handleSaveTp();
+    }
+
+    function handleSaveTp() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('Daftar TP tersimpan & sinkron!')).saveTpList(APP_STATE.tpList);
+      } else {
+        showToast('Daftar TP tersimpan!');
+      }
+    }
+
+    /* ---------------- TAB 4: ATP ---------------- */
+    function getFilteredAtp() {
+      return APP_STATE.atpList.filter(a => String(a.kelas) === currentKelas && String(a.semester) === currentSemester);
+    }
+
+    function renderTab4Atp() {
+      const list = getFilteredAtp();
+      const totalPert = list.reduce((acc, x) => acc + Number(x.pertemuan || 0), 0);
+      const totalJp = totalPert * 4;
+      const quotaEl = document.getElementById('atpQuotaSummary');
+      quotaEl.innerHTML = `Kuota Semester: <b>${totalJp} / 72 JP</b> (<b>${totalPert} / 18 Pertemuan</b> @ 4 JP) ${totalJp === 72 ? '✅ Ideal' : '⚠️ Sesuaikan ke 18 Pertemuan (72 JP)'}`;
+
+      const tbody = document.getElementById('tbodyAtp');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="text-center" style="padding:18px;color:#64748B;">Belum ada ATP untuk Kelas ${currentKelas} Semester ${currentSemester}.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((a, idx) => {
+        const gIdx = APP_STATE.atpList.indexOf(a);
+        return `
+          <tr>
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="text-center font-bold">${a.levelSolo}</td>
+            <td class="text-center font-bold">${a.kodeTp}</td>
+            <td class="text-left" style="min-width:220px;">${a.tp}</td>
+            <td class="text-left">${a.fokusMateri}</td>
+            <td class="text-left">${a.cakupanMateri}</td>
+            <td class="text-center">${a.kelas}</td>
+            <td class="text-center">${a.semester}</td>
+            <td class="text-center font-bold">${a.pertemuan * 4} JP</td>
+            <td class="text-center">
+              <input type="number" class="score-input" min="1" max="18" value="${a.pertemuan}" onchange="updateAtpPertemuan(${gIdx}, this.value)" />
+            </td>
+            <td class="text-left">${a.dimensiProfil}</td>
+            <td class="text-center no-print">
+              <button class="btn btn-danger btn-sm" onclick="deleteAtp(${gIdx})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateAtpPertemuan(gIdx, val) {
+      const p = Math.max(1, Number(val || 1));
+      APP_STATE.atpList[gIdx].pertemuan = p;
+      APP_STATE.atpList[gIdx].jp = p * 4;
+      renderAll();
+    }
+
+    function openAtpModal() {
+      const kode = prompt('Masukkan Kode TP untuk ditambahkan ke ATP (misal: TP-AQH-6):');
+      if (!kode) return;
+      const foundTp = APP_STATE.tpList.find(t => t.kodeTp.toLowerCase() === kode.trim().toLowerCase());
+      APP_STATE.atpList.push({
+        no: APP_STATE.atpList.length + 1,
+        levelSolo: foundTp ? foundTp.levelSolo.charAt(0).toUpperCase() : 'U',
+        kodeTp: foundTp ? foundTp.kodeTp : kode.trim(),
+        tp: foundTp ? foundTp.tp : 'Tujuan pembelajaran baru',
+        fokusMateri: foundTp ? foundTp.fokusMateri : '-',
+        cakupanMateri: foundTp ? foundTp.cakupanMateri : '-',
+        kelas: currentKelas,
+        semester: currentSemester,
+        jp: foundTp ? foundTp.jp : 4,
+        pertemuan: foundTp ? foundTp.pertemuan : 1,
+        dimensiProfil: 'Keimanan dan Ketakwaan, Penalaran Kritis'
+      });
+      renderAll();
+      handleSaveAtp();
+    }
+
+    function deleteAtp(gIdx) {
+      APP_STATE.atpList.splice(gIdx, 1);
+      renderAll();
+      handleSaveAtp();
+    }
+
+    function handleSaveAtp() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('ATP berhasil disimpan!')).saveAtpList(APP_STATE.atpList);
+      } else {
+        showToast('ATP berhasil disimpan!');
+      }
+    }
+
+    /* ---------------- TAB 5: FORMATIF (5 ELEMEN SINGKAT + TP RINGKAS) ---------------- */
+    function getTpsByElement() {
+      const tps = getFilteredTp();
+      const grouped = {};
+      ELEMEN_ORDER.forEach(el => {
+        grouped[el] = tps.filter(t => t.elemenKode === el);
+      });
+      return grouped;
+    }
+
+    function getFormatifScore(nisn, kodeTp) {
+      const key = `${currentKelas}|${currentSemester}|${nisn}|${kodeTp}`;
+      const val = APP_STATE.formatifMap[key];
+      return (val === undefined || val === null) ? '' : val;
+    }
+
+    function setFormatifScore(nisn, kodeTp, rawVal) {
+      const key = `${currentKelas}|${currentSemester}|${nisn}|${kodeTp}`;
+      if (rawVal === '' || rawVal === null) {
+        delete APP_STATE.formatifMap[key];
+      } else {
+        const num = Math.max(0, Math.min(100, Number(rawVal)));
+        APP_STATE.formatifMap[key] = num;
+      }
+      // Langsung sinkronkan tampilan Sumatif SLM, Nilai Akhir & Rekap secara real-time!
+      renderTab6Sumatif();
+      renderTab7NilaiAkhir();
+      renderTab8Rekap();
+    }
+
+    function renderTab5Formatif() {
+      const siswa = getFilteredSiswa();
+      const grouped = getTpsByElement();
+      const activeElements = ELEMEN_ORDER.filter(el => grouped[el].length > 0);
+
+      // Mobile Cards View
+      const mobContainer = document.getElementById('mobileFormatifCards');
+      if (siswa.length === 0 || activeElements.length === 0) {
+        mobContainer.innerHTML = `<div class="text-center" style="padding:16px;color:#64748B;">Pastikan Data Siswa (Tab 2) dan Data TP (Tab 3) pada Kelas ${currentKelas} Semester ${currentSemester} sudah terisi.</div>`;
+      } else {
+        mobContainer.innerHTML = siswa.map((s, idx) => {
+          const elBlocks = activeElements.map(el => {
+            const tpInputs = grouped[el].map(t => {
+              const sc = getFormatifScore(s.nisn, t.kodeTp);
+              return `
+                <div class="tp-mini-field">
+                  <span>${t.kodeRingkas}</span>
+                  <input type="number" inputmode="numeric" class="score-input" min="0" max="100"
+                    value="${sc}" onchange="setFormatifScore('${s.nisn}', '${t.kodeTp}', this.value)" />
+                </div>
+              `;
+            }).join('');
+            return `
+              <div class="el-chip-box">
+                <div class="el-chip-title">
+                  <span>${el} (${grouped[el].length} TP)</span>
+                  <span>SLM: <b>${calcSlmElement(s.nisn, el) ?? '-'}</b></span>
+                </div>
+                <div class="tp-input-row">${tpInputs}</div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="student-card">
+              <div class="student-card-head">
+                <div>
+                  <div class="font-bold">${idx + 1}. ${s.nama}</div>
+                  <div style="font-size:11.5px;color:#64748B;">NISN: ${s.nisn}</div>
+                </div>
+                <span class="badge-fase" style="background:#E2E8F0;color:#0F172A;">Rata Formatif: ${calcAvgFormatif(s.nisn) ?? '-'}</span>
+              </div>
+              ${elBlocks}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Desktop Matrix Table (Header baris 1: AQH, AKD, AKL, FKH, SPI; Baris 2: TP 5, TP 6, dst)
+      const tbl = document.getElementById('tableFormatifDesktop');
+      if (siswa.length === 0 || activeElements.length === 0) {
+        tbl.innerHTML = `<tr><td class="text-center" style="padding:18px;color:#64748B;">Belum ada data siswa atau TP pada Kelas ${currentKelas} Semester ${currentSemester}.</td></tr>`;
+        return;
+      }
+
+      let row1 = `<tr><th rowspan="2">No</th><th rowspan="2">Nama Siswa</th><th rowspan="2">NISN</th>`;
+      let row2 = `<tr>`;
+      activeElements.forEach(el => {
+        const list = grouped[el];
+        row1 += `<th colspan="${list.length}">${el} (${list.length} TP)</th>`;
+        list.forEach(t => {
+          row2 += `<th class="sub-hdr">${t.kodeRingkas}</th>`;
+        });
+      });
+      row1 += `</tr>`;
+      row2 += `</tr>`;
+
+      const bodyRows = siswa.map((s, idx) => {
+        let cells = `<td class="text-center font-bold">${idx + 1}</td><td class="text-left font-bold">${s.nama}</td><td class="text-center">${s.nisn}</td>`;
+        activeElements.forEach(el => {
+          grouped[el].forEach(t => {
+            const sc = getFormatifScore(s.nisn, t.kodeTp);
+            cells += `<td class="text-center"><input type="number" class="score-input" min="0" max="100" value="${sc}" onchange="setFormatifScore('${s.nisn}', '${t.kodeTp}', this.value)" /></td>`;
+          });
+        });
+        return `<tr>${cells}</tr>`;
+      }).join('');
+
+      tbl.innerHTML = `<thead>${row1}${row2}</thead><tbody>${bodyRows}</tbody>`;
+    }
+
+    function handleSaveFormatif() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('Nilai Formatif tersimpan & sinkron ke SLM Sumatif!')).saveFormatifMap(APP_STATE.formatifMap);
+      } else {
+        showToast('Nilai Formatif tersimpan & sinkron ke SLM Sumatif!');
+      }
+    }
+
+    /* ---------------- TAB 6: SUMATIF (SLM OTOMATIS DARI FORMATIF + STS + SAS + N.A SUMATIF BULAT) ---------------- */
+    function calcSlmElement(nisn, elCode) {
+      const grouped = getTpsByElement();
+      const tps = grouped[elCode] || [];
+      const vals = tps.map(t => getFormatifScore(nisn, t.kodeTp)).filter(v => v !== '' && !isNaN(Number(v))).map(Number);
+      if (vals.length === 0) return null;
+      const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+      return Math.round(avg * 10) / 10;
+    }
+
+    function calcAvgFormatif(nisn) {
+      const tps = getFilteredTp();
+      const vals = tps.map(t => getFormatifScore(nisn, t.kodeTp)).filter(v => v !== '' && !isNaN(Number(v))).map(Number);
+      if (vals.length === 0) return null;
+      return Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10;
+    }
+
+    function getSumatifObj(nisn) {
+      const key = `${currentKelas}|${currentSemester}|${nisn}`;
+      return APP_STATE.sumatifMap[key] || { sts: '', sas: '' };
+    }
+
+    function setSumatifField(nisn, field, rawVal) {
+      const key = `${currentKelas}|${currentSemester}|${nisn}`;
+      const curr = Object.assign({ sts: '', sas: '' }, APP_STATE.sumatifMap[key] || {});
+      curr[field] = rawVal === '' ? '' : Math.max(0, Math.min(100, Number(rawVal)));
+      APP_STATE.sumatifMap[key] = curr;
+      renderTab6Sumatif();
+      renderTab7NilaiAkhir();
+      renderTab8Rekap();
+    }
+
+    function calcNaSumatifBulat(nisn) {
+      const slmVals = ELEMEN_ORDER.map(el => calcSlmElement(nisn, el)).filter(v => v !== null);
+      const avgSlm = slmVals.length > 0 ? (slmVals.reduce((a, b) => a + b, 0) / slmVals.length) : null;
+      const sObj = getSumatifObj(nisn);
+      const parts = [];
+      if (avgSlm !== null) parts.push(avgSlm);
+      if (sObj.sts !== '' && !isNaN(Number(sObj.sts))) parts.push(Number(sObj.sts));
+      if (sObj.sas !== '' && !isNaN(Number(sObj.sas))) parts.push(Number(sObj.sas));
+      if (parts.length === 0) return null;
+      const raw = parts.reduce((a, b) => a + b, 0) / parts.length;
+      return roundInt(raw);
+    }
+
+    function renderTab6Sumatif() {
+      const siswa = getFilteredSiswa();
+      const grouped = getTpsByElement();
+
+      // Mobile Sumatif Cards
+      const mobContainer = document.getElementById('mobileSumatifCards');
+      if (siswa.length === 0) {
+        mobContainer.innerHTML = `<div class="text-center" style="padding:16px;color:#64748B;">Belum ada siswa di Kelas ${currentKelas}.</div>`;
+      } else {
+        mobContainer.innerHTML = siswa.map((s, idx) => {
+          const sObj = getSumatifObj(s.nisn);
+          const naSum = calcNaSumatifBulat(s.nisn);
+          const slmBadges = ELEMEN_ORDER.map(el => {
+            const v = calcSlmElement(s.nisn, el);
+            return `<div class="tp-mini-field"><span>SLM ${el}</span><b>${v !== null ? v : '-'}</b></div>`;
+          }).join('');
+          return `
+            <div class="student-card">
+              <div class="student-card-head">
+                <div>
+                  <div class="font-bold">${idx + 1}. ${s.nama}</div>
+                  <div style="font-size:11.5px;color:#64748B;">NISN: ${s.nisn}</div>
+                </div>
+                <span class="badge-fase" style="background:#1B365D;color:#fff;">N.A Sumatif: ${naSum !== null ? naSum : '-'}</span>
+              </div>
+              <div class="el-chip-box">
+                <div class="el-chip-title"><span>SLM per Elemen (Otomatis dari Formatif)</span></div>
+                <div class="tp-input-row">${slmBadges}</div>
+              </div>
+              <div style="display:flex;gap:10px;margin-top:8px;">
+                <div class="tp-mini-field" style="flex:1;">
+                  <span>STS</span>
+                  <input type="number" inputmode="numeric" class="score-input" style="width:100%;" min="0" max="100"
+                    value="${sObj.sts}" onchange="setSumatifField('${s.nisn}', 'sts', this.value)" />
+                </div>
+                <div class="tp-mini-field" style="flex:1;">
+                  <span>SAS</span>
+                  <input type="number" inputmode="numeric" class="score-input" style="width:100%;" min="0" max="100"
+                    value="${sObj.sas}" onchange="setSumatifField('${s.nisn}', 'sas', this.value)" />
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Desktop Sumatif Table
+      const tbl = document.getElementById('tableSumatifDesktop');
+      if (siswa.length === 0) {
+        tbl.innerHTML = `<tr><td class="text-center" style="padding:18px;color:#64748B;">Belum ada data siswa di Kelas ${currentKelas}.</td></tr>`;
+        return;
+      }
+
+      let subHeaders = '';
+      ELEMEN_ORDER.forEach(el => {
+        const ringkasList = (grouped[el] || []).map(t => t.kodeRingkas).join(', ');
+        subHeaders += `<th class="sub-hdr">${el}${ringkasList ? '<br><small>(' + ringkasList + ')</small>' : ''}</th>`;
+      });
+
+      const thead = `
+        <thead>
+          <tr>
+            <th rowspan="2">No</th>
+            <th rowspan="2">Nama</th>
+            <th rowspan="2">NISN</th>
+            <th colspan="5">SLM (Rincian TP per Elemen — Sinkron Otomatis dari Formatif)</th>
+            <th rowspan="2">STS</th>
+            <th rowspan="2">SAS</th>
+            <th rowspan="2">N.A Sumatif</th>
+          </tr>
+          <tr>${subHeaders}</tr>
+        </thead>
+      `;
+
+      const tbody = siswa.map((s, idx) => {
+        const sObj = getSumatifObj(s.nisn);
+        const naSum = calcNaSumatifBulat(s.nisn);
+        const slmCols = ELEMEN_ORDER.map(el => {
+          const v = calcSlmElement(s.nisn, el);
+          return `<td class="text-center">${v !== null ? v : '-'}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="text-left font-bold">${s.nama}</td>
+            <td class="text-center">${s.nisn}</td>
+            ${slmCols}
+            <td class="text-center"><input type="number" class="score-input" min="0" max="100" value="${sObj.sts}" onchange="setSumatifField('${s.nisn}', 'sts', this.value)" /></td>
+            <td class="text-center"><input type="number" class="score-input" min="0" max="100" value="${sObj.sas}" onchange="setSumatifField('${s.nisn}', 'sas', this.value)" /></td>
+            <td class="text-center font-bold" style="background:#EDF2F7;font-size:13.5px;">${naSum !== null ? naSum : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tbl.innerHTML = `${thead}<tbody>${tbody}</tbody>`;
+    }
+
+    function handleSaveSumatif() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(() => showToast('Nilai Sumatif tersimpan!')).saveSumatifMap(APP_STATE.sumatifMap);
+      } else {
+        showToast('Nilai Sumatif tersimpan!');
+      }
+    }
+
+    /* ---------------- TAB 7: NILAI AKHIR (BULAT + STATUS KKTP) ---------------- */
+    function calcNilaiAkhirRapor(nisn) {
+      const avgForm = calcAvgFormatif(nisn);
+      const naSum = calcNaSumatifBulat(nisn);
+      const parts = [];
+      if (avgForm !== null) parts.push(avgForm);
+      if (naSum !== null) parts.push(naSum);
+      if (parts.length === 0) return null;
+      return roundInt(parts.reduce((a, b) => a + b, 0) / parts.length);
+    }
+
+    function renderTab7NilaiAkhir() {
+      const siswa = getFilteredSiswa();
+      const kktp = Number(APP_STATE.identitas.kktp || 75);
+      const tbody = document.getElementById('tbodyNilaiAkhir');
+
+      if (siswa.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="padding:18px;color:#64748B;">Belum ada peserta didik pada Kelas ${currentKelas}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = siswa.map((s, idx) => {
+        const avgF = calcAvgFormatif(s.nisn);
+        const naS = calcNaSumatifBulat(s.nisn);
+        const naRapor = calcNilaiAkhirRapor(s.nisn);
+        let statusHtml = '<span style="color:#64748B;">Belum Dinilai</span>';
+        if (naRapor !== null) {
+          statusHtml = naRapor >= kktp
+            ? `<span class="badge-ok">Tuntas</span>`
+            : `<span class="badge-warn">Belum Tuntas</span>`;
+        }
+        return `
+          <tr>
+            <td class="text-center font-bold">${idx + 1}</td>
+            <td class="text-center">${s.nisn}</td>
+            <td class="text-left font-bold">${s.nama}</td>
+            <td class="text-center">${avgF !== null ? avgF : '-'}</td>
+            <td class="text-center">${naS !== null ? naS : '-'}</td>
+            <td class="text-center font-bold" style="background:#EDF2F7;font-size:14px;">${naRapor !== null ? naRapor : '-'}</td>
+            <td class="text-center">${kktp}</td>
+            <td class="text-center">${statusHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ---------------- TAB 8: REKAP, BACKUP & RESET ---------------- */
+    function renderTab8Rekap() {
+      const siswa = getFilteredSiswa();
+      const tps = getFilteredTp();
+      const kktp = Number(APP_STATE.identitas.kktp || 75);
+
+      let tuntasCount = 0;
+      let belumCount = 0;
+      let sumRapor = 0;
+      let ratedCount = 0;
+
+      siswa.forEach(s => {
+        const na = calcNilaiAkhirRapor(s.nisn);
+        if (na !== null) {
+          ratedCount++;
+          sumRapor += na;
+          if (na >= kktp) tuntasCount++;
+          else belumCount++;
+        }
+      });
+
+      const avgKelas = ratedCount > 0 ? roundInt(sumRapor / ratedCount) : 0;
+      document.getElementById('rekapStatsGrid').innerHTML = `
+        <div class="stat-box"><div class="stat-val">${siswa.length}</div><div class="stat-lbl">Total Siswa</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--ok);">${tuntasCount}</div><div class="stat-lbl">Tuntas (≥ ${kktp})</div></div>
+        <div class="stat-box"><div class="stat-val" style="color:var(--danger);">${belumCount}</div><div class="stat-lbl">Belum Tuntas</div></div>
+        <div class="stat-box"><div class="stat-val">${avgKelas}</div><div class="stat-lbl">Rata-rata Kelas (Bulat)</div></div>
+      `;
+
+      const grouped = getTpsByElement();
+      document.getElementById('tbodyRekapElemen').innerHTML = ELEMEN_ORDER.map(el => {
+        const list = grouped[el] || [];
+        const totalPert = list.reduce((a, b) => a + Number(b.pertemuan || 0), 0);
+        const slmScores = siswa.map(s => calcSlmElement(s.nisn, el)).filter(v => v !== null);
+        const avgEl = slmScores.length > 0 ? (Math.round((slmScores.reduce((a, b) => a + b, 0) / slmScores.length) * 10) / 10) : '-';
+        return `
+          <tr>
+            <td class="text-center font-bold">${el}</td>
+            <td class="text-left">${ELEMEN_FULL[el]}</td>
+            <td class="text-center">${list.length} TP</td>
+            <td class="text-center">${totalPert} Pertemuan</td>
+            <td class="text-center font-bold">${totalPert * 4} JP</td>
+            <td class="text-center font-bold">${avgEl}</td>
+          </tr>
+        `;
+      }).join('');
+
+      renderGlobalBackupSummary();
+    }
+
+    function renderGlobalBackupSummary() {
+      const box = document.getElementById('globalBackupStatsBar');
+      if (!box) return;
+      const allSiswa = APP_STATE.siswaList || [];
+      const allTp = APP_STATE.tpList || [];
+      const allAtp = APP_STATE.atpList || [];
+      const formKeys = Object.keys(APP_STATE.formatifMap || {});
+      const sumKeys = Object.keys(APP_STATE.sumatifMap || {});
+
+      const perKelasChips = ['1', '2', '3', '4', '5', '6'].map(k => {
+        const cntS = allSiswa.filter(s => String(s.kelas) === k).length;
+        const cntF = formKeys.filter(key => key.split('|')[0] === k).length;
+        const cntSm = sumKeys.filter(key => key.split('|')[0] === k).length;
+        return `<span style="display:inline-block;background:#fff;border:1px solid #86EFAC;border-radius:6px;padding:3px 8px;margin:2px 4px 2px 0;font-weight:600;">Kls ${k}: ${cntS} siswa • ${cntF} formatif • ${cntSm} sumatif</span>`;
+      }).join('');
+
+      box.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;">
+          📦 Total Data Tersimpan di Database Saat Ini (Semua Kelas 1–6 & Semester 1–2):
+          <b>${allSiswa.length} Siswa</b> • <b>${allTp.length} TP</b> • <b>${allAtp.length} ATP</b> •
+          <b>${formKeys.length} Nilai Formatif</b> • <b>${sumKeys.length} Nilai Sumatif</b>
+        </div>
+        <div>${perKelasChips}</div>
+      `;
+
+      const sel = document.getElementById('backupScopeSelect');
+      if (sel && sel.options.length >= 3) {
+        sel.options[1].text = `Backup Khusus Kelas ${currentKelas} Saja (Semester 1 & 2)`;
+        sel.options[2].text = `Backup Khusus Kelas ${currentKelas} — Semester ${currentSemester} Saja`;
+      }
+    }
+
+    function buildLocalScopedPayload(scope) {
+      if (scope === 'ACTIVE_CLASS') {
+        const filteredForm = {};
+        Object.keys(APP_STATE.formatifMap || {}).forEach(k => {
+          if (k.split('|')[0] === currentKelas) filteredForm[k] = APP_STATE.formatifMap[k];
+        });
+        const filteredSum = {};
+        Object.keys(APP_STATE.sumatifMap || {}).forEach(k => {
+          if (k.split('|')[0] === currentKelas) filteredSum[k] = APP_STATE.sumatifMap[k];
+        });
+        return {
+          identitas: APP_STATE.identitas,
+          siswaList: (APP_STATE.siswaList || []).filter(s => String(s.kelas) === currentKelas),
+          tpList: (APP_STATE.tpList || []).filter(t => String(t.kelas) === currentKelas),
+          atpList: (APP_STATE.atpList || []).filter(a => String(a.kelas) === currentKelas),
+          formatifMap: filteredForm,
+          sumatifMap: filteredSum
+        };
+      }
+      if (scope === 'ACTIVE_CLASS_SMT') {
+        const filteredForm = {};
+        Object.keys(APP_STATE.formatifMap || {}).forEach(k => {
+          const p = k.split('|');
+          if (p[0] === currentKelas && p[1] === currentSemester) filteredForm[k] = APP_STATE.formatifMap[k];
+        });
+        const filteredSum = {};
+        Object.keys(APP_STATE.sumatifMap || {}).forEach(k => {
+          const p = k.split('|');
+          if (p[0] === currentKelas && p[1] === currentSemester) filteredSum[k] = APP_STATE.sumatifMap[k];
+        });
+        return {
+          identitas: APP_STATE.identitas,
+          siswaList: (APP_STATE.siswaList || []).filter(s => String(s.kelas) === currentKelas),
+          tpList: (APP_STATE.tpList || []).filter(t => String(t.kelas) === currentKelas && String(t.semester) === currentSemester),
+          atpList: (APP_STATE.atpList || []).filter(a => String(a.kelas) === currentKelas && String(a.semester) === currentSemester),
+          formatifMap: filteredForm,
+          sumatifMap: filteredSum
+        };
+      }
+      return APP_STATE;
+    }
+
+    function handleBackupNow() {
+      const scopeEl = document.getElementById('backupScopeSelect');
+      const scope = scopeEl ? scopeEl.value : 'ALL_DATA';
+      const scopeMsg = scope === 'ALL_DATA'
+        ? 'Semua Kelas (1–6), Semua Nilai & Semua Semester (1–2)'
+        : (scope === 'ACTIVE_CLASS' ? `Kelas ${currentKelas} (Smt 1–2)` : `Kelas ${currentKelas} Smt ${currentSemester}`);
+
+      if (typeof google !== 'undefined' && google.script) {
+        showToast('Membuat backup (' + scopeMsg + ') ke Google Drive...');
+        google.script.run
+          .withSuccessHandler(res => {
+            downloadTextFile(res.fileName, res.jsonContent);
+            showToast('Backup tersimpan di Drive & terunduh: ' + res.fileName);
+          })
+          .withFailureHandler(err => showToast('Gagal backup: ' + err.message))
+          .createBackupNow(scope, currentKelas, currentSemester);
+      } else {
+        const stamp = new Date().toISOString().slice(0, 10);
+        const tag = scope === 'ALL_DATA' ? 'FULL_SEMUA_KELAS_SEMESTER' : `KELAS_${currentKelas}`;
+        const exportObj = {
+          exportedAt: new Date().toISOString(),
+          app: 'Aplikasi PAI SD GAS (8 Tab - Fase A, B, C)',
+          backupScope: scope,
+          data: buildLocalScopedPayload(scope)
+        };
+        downloadTextFile(`Backup_PAI_${tag}_${stamp}.json`, JSON.stringify(exportObj, null, 2));
+        showToast('File backup (' + scopeMsg + ') terunduh!');
+      }
+    }
+
+    function calcNilaiAkhirForAny(kelas, smt, nisn) {
+      const tps = (APP_STATE.tpList || []).filter(t => String(t.kelas) === String(kelas) && String(t.semester) === String(smt));
+      const formVals = tps
+        .map(t => APP_STATE.formatifMap[`${kelas}|${smt}|${nisn}|${t.kodeTp}`])
+        .filter(v => v !== undefined && v !== '' && !isNaN(Number(v)))
+        .map(Number);
+      const avgForm = formVals.length > 0 ? Math.round((formVals.reduce((a, b) => a + b, 0) / formVals.length) * 10) / 10 : null;
+
+      const slmVals = ELEMEN_ORDER.map(el => {
+        const elTps = tps.filter(t => t.elemenKode === el);
+        const vs = elTps
+          .map(t => APP_STATE.formatifMap[`${kelas}|${smt}|${nisn}|${t.kodeTp}`])
+          .filter(v => v !== undefined && v !== '' && !isNaN(Number(v)))
+          .map(Number);
+        return vs.length > 0 ? Math.round((vs.reduce((a, b) => a + b, 0) / vs.length) * 10) / 10 : null;
+      }).filter(v => v !== null);
+
+      const avgSlm = slmVals.length > 0 ? (slmVals.reduce((a, b) => a + b, 0) / slmVals.length) : null;
+      const sObj = APP_STATE.sumatifMap[`${kelas}|${smt}|${nisn}`] || { sts: '', sas: '' };
+      const sumParts = [];
+      if (avgSlm !== null) sumParts.push(avgSlm);
+      if (sObj.sts !== '' && sObj.sts !== undefined && !isNaN(Number(sObj.sts))) sumParts.push(Number(sObj.sts));
+      if (sObj.sas !== '' && sObj.sas !== undefined && !isNaN(Number(sObj.sas))) sumParts.push(Number(sObj.sas));
+      const naSum = sumParts.length > 0 ? roundInt(sumParts.reduce((a, b) => a + b, 0) / sumParts.length) : null;
+
+      const naParts = [];
+      if (avgForm !== null) naParts.push(avgForm);
+      if (naSum !== null) naParts.push(naSum);
+      const naBulat = naParts.length > 0 ? roundInt(naParts.reduce((a, b) => a + b, 0) / naParts.length) : null;
+
+      return { avgForm, naSum, naBulat, sts: sObj.sts ?? '', sas: sObj.sas ?? '' };
+    }
+
+    function exportFullExcelAllClasses() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const id = APP_STATE.identitas || {};
+      const kktp = Number(id.kktp || 75);
+
+      // Sheet 1: Identitas Sekolah
+      const idRows = [['Key', 'Value']];
+      Object.keys(id).forEach(k => idRows.push([k, id[k]]));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(idRows), '1_Identitas');
+
+      // Sheet 2: Semua Siswa (Kelas 1-6)
+      const siswaRows = [['No', 'ID', 'Kelas', 'Fase', 'Rombel', 'NISN', 'Nama Siswa', 'JK']];
+      (APP_STATE.siswaList || []).forEach((s, i) => {
+        siswaRows.push([i + 1, s.id || '', s.kelas, s.fase || getFase(s.kelas), s.rombel || '', s.nisn, s.nama, s.jk]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(siswaRows), '2_Semua_Siswa_Kls1-6');
+
+      // Sheet 3: Semua TP (Kelas 1-6, Smt 1-2)
+      const tpRows = [['No', 'Elemen', 'Nama Elemen', 'SOLO', 'Kode TP', 'Kode Ringkas', 'Kelas', 'Semester', 'TP', 'IKTP', 'KKO', 'Fokus Materi', 'JP', 'Pertemuan']];
+      (APP_STATE.tpList || []).forEach((t, i) => {
+        tpRows.push([i + 1, t.elemenKode, t.elemenNama, t.levelSolo, t.kodeTp, t.kodeRingkas, t.kelas, t.semester, t.tp, t.iktp, t.kko, t.fokusMateri, t.jp, t.pertemuan]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tpRows), '3_Semua_TP_1-6');
+
+      // Sheet 4: Semua ATP (Kelas 1-6, Smt 1-2)
+      const atpRows = [['No', 'SOLO', 'Kode TP', 'Tujuan Pembelajaran', 'Fokus Materi', 'Cakupan Materi', 'Kelas', 'Semester', 'JP', 'Pertemuan', 'Dimensi Profil']];
+      (APP_STATE.atpList || []).forEach((a, i) => {
+        atpRows.push([i + 1, a.levelSolo, a.kodeTp, a.tp, a.fokusMateri, a.cakupanMateri, a.kelas, a.semester, a.jp, a.pertemuan, a.dimensiProfil]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(atpRows), '4_Semua_ATP_1-6');
+
+      // Sheet 5: Semua Nilai Formatif (Semua Kelas & Semua Semester)
+      const formRows = [['Kelas', 'Semester', 'NISN', 'Nama Siswa', 'Kode TP', 'Nilai Formatif']];
+      const siswaNameMap = {};
+      (APP_STATE.siswaList || []).forEach(s => { siswaNameMap[`${s.kelas}|${s.nisn}`] = s.nama; });
+      Object.keys(APP_STATE.formatifMap || {}).sort().forEach(key => {
+        const [kls, smt, nisn, kodeTp] = key.split('|');
+        formRows.push([kls, smt, nisn, siswaNameMap[`${kls}|${nisn}`] || '-', kodeTp, APP_STATE.formatifMap[key]]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(formRows), '5_Semua_Formatif');
+
+      // Sheet 6: Semua Nilai Sumatif & Nilai Akhir Bulat (Semua Kelas 1-6 & Semester 1-2)
+      const naRows = [['Kelas', 'Fase', 'Semester', 'Rombel', 'NISN', 'Nama Siswa', 'Rata-rata Formatif', 'STS', 'SAS', 'N.A Sumatif (Bulat)', 'Nilai Akhir Rapor (Bulat)', 'KKTP', 'Status']];
+      ['1', '2', '3', '4', '5', '6'].forEach(kls => {
+        const siswaKls = (APP_STATE.siswaList || []).filter(s => String(s.kelas) === kls);
+        ['1', '2'].forEach(smt => {
+          siswaKls.forEach(s => {
+            const calc = calcNilaiAkhirForAny(kls, smt, s.nisn);
+            const status = calc.naBulat !== null ? (calc.naBulat >= kktp ? 'Tuntas' : 'Belum Tuntas') : 'Belum Dinilai';
+            naRows.push([
+              kls, getFase(kls), smt, s.rombel || '', s.nisn, s.nama,
+              calc.avgForm ?? '', calc.sts, calc.sas, calc.naSum ?? '', calc.naBulat ?? '', kktp, status
+            ]);
+          });
+        });
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(naRows), '6_Sumatif_NilaiAkhir_All');
+
+      const stamp = new Date().toISOString().slice(0, 10);
+      const sekolah = (id.namaSekolah || 'SD_PAI').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const fname = `Backup_Excel_SEMUA_DATA_PAI_${sekolah}_${stamp}.xlsx`;
+      XLSX.writeFile(wb, fname);
+      showToast('Export Excel Semua Kelas & Semester terunduh: ' + fname);
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    let pendingRestorePayload = null;
+
+    function handleSelectBackupFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const dataObj = (parsed && typeof parsed === 'object' && parsed.data && typeof parsed.data === 'object')
+            ? parsed.data
+            : parsed;
+
+          if (!dataObj || typeof dataObj !== 'object' || (
+            !dataObj.identitas && !Array.isArray(dataObj.siswaList) &&
+            !Array.isArray(dataObj.tpList) && !Array.isArray(dataObj.atpList) &&
+            !dataObj.formatifMap && !dataObj.sumatifMap
+          )) {
+            showToast('File JSON tidak dikenali sebagai Backup Aplikasi PAI SD.');
+            event.target.value = '';
+            return;
+          }
+
+          pendingRestorePayload = parsed;
+          const idSekolah = (dataObj.identitas && dataObj.identitas.namaSekolah) ? dataObj.identitas.namaSekolah : '-';
+          const siswaArr = Array.isArray(dataObj.siswaList) ? dataObj.siswaList : [];
+          const tpArr = Array.isArray(dataObj.tpList) ? dataObj.tpList : [];
+          const atpArr = Array.isArray(dataObj.atpList) ? dataObj.atpList : [];
+          const formKeys = dataObj.formatifMap ? Object.keys(dataObj.formatifMap) : [];
+          const sumKeys = dataObj.sumatifMap ? Object.keys(dataObj.sumatifMap) : [];
+          const tglExport = parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleString('id-ID') : 'Backup Lokal';
+
+          // Hitung sebaran kelas & semester di dalam file backup
+          const kelasSet = new Set();
+          const smtSet = new Set();
+          siswaArr.forEach(s => { if (s.kelas) kelasSet.add(String(s.kelas)); });
+          tpArr.forEach(t => { if (t.kelas) kelasSet.add(String(t.kelas)); if (t.semester) smtSet.add(String(t.semester)); });
+          formKeys.forEach(k => { const p = k.split('|'); if (p[0]) kelasSet.add(p[0]); if (p[1]) smtSet.add(p[1]); });
+          sumKeys.forEach(k => { const p = k.split('|'); if (p[0]) kelasSet.add(p[0]); if (p[1]) smtSet.add(p[1]); });
+
+          const sortedKelas = Array.from(kelasSet).sort();
+          const sortedSmt = Array.from(smtSet).sort();
+          const isPartialBackup = parsed.backupScope && parsed.backupScope !== 'ALL_DATA';
+          const cakupanBadge = isPartialBackup
+            ? `<span class="badge-warn">Backup Sebagian (${parsed.backupScopeLabel || 'Per Kelas'})</span>`
+            : `<span class="badge-ok">Backup Penuh Semua Kelas & Semua Semester</span>`;
+
+          document.getElementById('restorePreviewBox').innerHTML = `
+            <div style="margin-bottom:4px;"><b>Cakupan File:</b> ${cakupanBadge}</div>
+            <div><b>Nama File:</b> ${file.name}</div>
+            <div><b>Waktu Backup:</b> ${tglExport}</div>
+            <div><b>Sekolah:</b> ${idSekolah}</div>
+            <div><b>Kelas Tercakup:</b> Kelas ${sortedKelas.length ? sortedKelas.join(', ') : '-'} &nbsp;|&nbsp; <b>Semester:</b> ${sortedSmt.length ? sortedSmt.join(' & ') : '1 & 2'}</div>
+            <hr style="border:none;border-top:1px solid #E2E8F0;margin:6px 0;" />
+            <div>• <b>${siswaArr.length}</b> Peserta Didik (Semua Kelas di File) &nbsp;|&nbsp; <b>${tpArr.length}</b> TP &nbsp;|&nbsp; <b>${atpArr.length}</b> ATP</div>
+            <div>• <b>${formKeys.length}</b> Nilai Formatif &nbsp;|&nbsp; <b>${sumKeys.length}</b> Nilai Sumatif</div>
+          `;
+          // Jika file merupakan backup per-kelas sebagian, otomatis sarankan MERGE agar kelas lain tidak tertimpa
+          document.getElementById('restoreModeSelect').value = isPartialBackup ? 'MERGE' : 'REPLACE';
+          document.getElementById('modalRestore').classList.add('open');
+        } catch (err) {
+          showToast('Gagal membaca file JSON: ' + err.message);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function cancelRestoreModal() {
+      pendingRestorePayload = null;
+      closeModal('modalRestore');
+    }
+
+    function executeConfirmedRestore() {
+      if (!pendingRestorePayload) {
+        showToast('Tidak ada file backup yang dipilih.');
+        return;
+      }
+      const mode = document.getElementById('restoreModeSelect').value || 'REPLACE';
+      const payloadToSend = pendingRestorePayload;
+      pendingRestorePayload = null;
+      closeModal('modalRestore');
+
+      if (typeof google !== 'undefined' && google.script) {
+        showToast('Menjalankan auto-backup & memulihkan data...');
+        google.script.run
+          .withSuccessHandler(res => {
+            APP_STATE = res.newState;
+            if (APP_STATE.identitas && APP_STATE.identitas.semesterAktif) {
+              currentSemester = String(APP_STATE.identitas.semesterAktif);
+              document.getElementById('selectSemester').value = currentSemester;
+            }
+            renderAll();
+            showToast('Restore berhasil! Backup pengaman tersimpan di Drive: ' + res.safetyBackupFileName);
+          })
+          .withFailureHandler(err => showToast('Gagal restore backup: ' + err.message))
+          .restoreBackupWithAutoBackup(JSON.stringify(payloadToSend), mode);
+      } else {
+        const dataObj = (payloadToSend && payloadToSend.data) ? payloadToSend.data : payloadToSend;
+        if (mode === 'MERGE') {
+          APP_STATE.identitas = Object.assign({}, APP_STATE.identitas, dataObj.identitas || {});
+          if (Array.isArray(dataObj.siswaList)) APP_STATE.siswaList = APP_STATE.siswaList.concat(dataObj.siswaList);
+          if (Array.isArray(dataObj.tpList) && dataObj.tpList.length) APP_STATE.tpList = dataObj.tpList;
+          if (Array.isArray(dataObj.atpList) && dataObj.atpList.length) APP_STATE.atpList = dataObj.atpList;
+          APP_STATE.formatifMap = Object.assign({}, APP_STATE.formatifMap, dataObj.formatifMap || {});
+          APP_STATE.sumatifMap = Object.assign({}, APP_STATE.sumatifMap, dataObj.sumatifMap || {});
+        } else {
+          APP_STATE = Object.assign(APP_STATE, dataObj);
+        }
+        renderAll();
+        showToast('Data backup berhasil dipulihkan (Mode Pratinjau)!');
+      }
+    }
+
+    function openResetConfirmModal() {
+      const scope = document.getElementById('resetScope');
+      document.getElementById('resetTargetDesc').textContent = scope.options[scope.selectedIndex].text;
+      document.getElementById('resetConfirmInput').value = '';
+      document.getElementById('modalReset').classList.add('open');
+    }
+
+    function executeConfirmedReset() {
+      const typed = document.getElementById('resetConfirmInput').value.trim().toUpperCase();
+      if (typed !== 'RESET') {
+        showToast('Ketik kata RESET dengan benar untuk melanjutkan.');
+        return;
+      }
+      const scope = document.getElementById('resetScope').value;
+      closeModal('modalReset');
+
+      if (typeof google !== 'undefined' && google.script) {
+        showToast('Menjalankan auto-backup & reset...');
+        google.script.run
+          .withSuccessHandler(res => {
+            APP_STATE = res.newState;
+            renderAll();
+            showToast('Auto-backup (' + res.backupFileName + ') selesai & data direset.');
+          })
+          .withFailureHandler(err => showToast('Gagal reset: ' + err.message))
+          .resetDataWithAutoBackup(scope, currentKelas, currentSemester);
+      } else {
+        handleBackupNow();
+        showToast('Reset lokal selesai (dengan auto-backup).');
+      }
+    }
+
+    /* ---------------- DOWNLOAD TEMPLATE, IMPORT & EXPORT (TAB 2-7) ---------------- */
+    function downloadTemplate(type) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel belum termuat.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      let rows = [];
+      let filename = `Template_${type}_PAI.xlsx`;
+
+      if (type === 'KELAS') {
+        rows = [
+          ['No', 'Kelas', 'Fase', 'Rombel', 'NISN', 'Nama Siswa', 'Jenis Kelamin (L/P)'],
+          [1, currentKelas, getFase(currentKelas), currentKelas + 'A', '0148000001', 'Contoh Nama Siswa', 'L']
+        ];
+        filename = `Template_Data_Kelas_${currentKelas}_PAI.xlsx`;
+      } else if (type === 'TP') {
+        rows = [
+          ['No.', 'Elemen', 'Level SOLO', 'Kode TP', 'Kelas', 'Semester', 'Tujuan Pembelajaran (TP)', 'Indikator Ketercapaian Tujuan Pembelajaran (IKTP)', 'KKO', 'Fokus Materi', 'Cakupan Inti Materi PAI', 'Alokasi Waktu (JP)', 'Estimasi Pertemuan'],
+          [1, 'AQH', 'Unistructural', 'TP-AQH-1', currentKelas, currentSemester, 'Contoh rumusan TP', 'Indikator 1\nIndikator 2', 'Mengidentifikasi', 'Fokus Materi', 'Cakupan Materi', 8, 2]
+        ];
+        filename = `Template_TP_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
+      } else if (type === 'ATP') {
+        rows = [
+          ['No', 'Level SOLO', 'Kode TP', 'Tujuan Pembelajaran', 'Fokus Materi', 'Cakupan Materi', 'Kelas', 'Smt.', 'Alokasi Waktu (JP)', 'Estimasi Pertemuan', 'Dimensi Profil Lulusan'],
+          [1, 'U', 'TP-AQH-1', 'Contoh TP ATP', 'Fokus Materi', 'Cakupan Materi', currentKelas, currentSemester, 8, 2, 'Keimanan dan Ketakwaan']
+        ];
+        filename = `Template_ATP_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
+      } else if (type === 'FORMATIF') {
+        const siswa = getFilteredSiswa();
+        const grouped = getTpsByElement();
+        const header = ['No', 'Nama Siswa', 'NISN'];
+        ELEMEN_ORDER.forEach(el => {
+          (grouped[el] || []).forEach(t => header.push(`${el} - ${t.kodeRingkas} (${t.kodeTp})`));
+        });
+        rows.push(header);
+        siswa.forEach((s, idx) => {
+          const r = [idx + 1, s.nama, s.nisn];
+          ELEMEN_ORDER.forEach(el => {
+            (grouped[el] || []).forEach(t => r.push(getFormatifScore(s.nisn, t.kodeTp)));
+          });
+          rows.push(r);
+        });
+        filename = `Template_Formatif_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
+      } else if (type === 'SUMATIF') {
+        const siswa = getFilteredSiswa();
+        rows.push(['No', 'Nama', 'NISN', 'SLM - AQH', 'SLM - AKD', 'SLM - AKL', 'SLM - FKH', 'SLM - SPI', 'STS', 'SAS', 'N.A Sumatif']);
+        siswa.forEach((s, idx) => {
+          const sObj = getSumatifObj(s.nisn);
+          rows.push([
+            idx + 1, s.nama, s.nisn,
+            calcSlmElement(s.nisn, 'AQH') ?? '',
+            calcSlmElement(s.nisn, 'AKD') ?? '',
+            calcSlmElement(s.nisn, 'AKL') ?? '',
+            calcSlmElement(s.nisn, 'FKH') ?? '',
+            calcSlmElement(s.nisn, 'SPI') ?? '',
+            sObj.sts, sObj.sas,
+            calcNaSumatifBulat(s.nisn) ?? ''
+          ]);
+        });
+        filename = `Template_Sumatif_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
+      } else if (type === 'NILAI_AKHIR') {
+        const kktp = Number(APP_STATE.identitas.kktp || 75);
+        rows.push(['No', 'NISN', 'Nama Siswa', 'Rata-rata Formatif', 'N.A Sumatif', 'Nilai Akhir (Bulat)', 'KKTP', 'Status']);
+        getFilteredSiswa().forEach((s, idx) => {
+          const na = calcNilaiAkhirRapor(s.nisn);
+          rows.push([
+            idx + 1, s.nisn, s.nama,
+            calcAvgFormatif(s.nisn) ?? '',
+            calcNaSumatifBulat(s.nisn) ?? '',
+            na ?? '',
+            kktp,
+            na !== null ? (na >= kktp ? 'Tuntas' : 'Belum Tuntas') : 'Belum Dinilai'
+          ]);
+        });
+        filename = `Template_Nilai_Akhir_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`;
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, type);
+      XLSX.writeFile(wb, filename);
+      showToast('Template terunduh: ' + filename);
+    }
+
+    function exportTab(type) {
+      if (type === 'NILAI_AKHIR') {
+        const wb = XLSX.utils.book_new();
+        const kktp = Number(APP_STATE.identitas.kktp || 75);
+        const rows = [['No', 'NISN', 'Nama Siswa', 'Rata-rata Formatif', 'N.A Sumatif', 'Nilai Akhir (Bulat)', 'KKTP', 'Status']];
+        getFilteredSiswa().forEach((s, idx) => {
+          const na = calcNilaiAkhirRapor(s.nisn);
+          rows.push([
+            idx + 1, s.nisn, s.nama,
+            calcAvgFormatif(s.nisn) ?? '',
+            calcNaSumatifBulat(s.nisn) ?? '',
+            na ?? '',
+            kktp,
+            na !== null ? (na >= kktp ? 'Tuntas' : 'Belum Tuntas') : 'Belum Dinilai'
+          ]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        XLSX.utils.book_append_sheet(wb, ws, 'Nilai_Akhir');
+        XLSX.writeFile(wb, `Nilai_Akhir_Kelas_${currentKelas}_Smt_${currentSemester}_PAI.xlsx`);
+        return;
+      }
+      downloadTemplate(type);
+    }
+
+    function importFile(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const aoa = XLSX.utils.sheet_to_json(ws, { header: 1 });
+        if (aoa.length < 2) {
+          showToast('File kosong atau format tidak sesuai.');
+          return;
+        }
+
+        if (type === 'KELAS') {
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            if (!r[4] && !r[5]) continue;
+            const k = String(r[1] || currentKelas).trim();
+            APP_STATE.siswaList.push({
+              id: 'SIS-' + Date.now() + '-' + i,
+              kelas: k,
+              fase: String(r[2] || getFase(k)).trim(),
+              rombel: String(r[3] || (k + 'A')).trim(),
+              nisn: String(r[4] || '').trim(),
+              nama: String(r[5] || '').trim(),
+              jk: String(r[6] || 'L').trim()
+            });
+          }
+          handleSaveKelas();
+        } else if (type === 'TP') {
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            if (!r[3] || !r[6]) continue;
+            const elRaw = String(r[1] || 'AQH').trim().toUpperCase();
+            const elCode = ELEMEN_ORDER.includes(elRaw) ? elRaw : 'AQH';
+            const pert = Number(r[12] || 1);
+            const kode = String(r[3]).trim();
+            APP_STATE.tpList.push({
+              no: APP_STATE.tpList.length + 1,
+              elemenKode: elCode,
+              elemenNama: ELEMEN_FULL[elCode],
+              levelSolo: String(r[2] || 'Unistructural').trim(),
+              kodeTp: kode,
+              kodeRingkas: 'TP ' + (kode.match(/(\d+)$/)?.[1] || i),
+              kelas: String(r[4] || currentKelas).trim(),
+              semester: String(r[5] || currentSemester).trim(),
+              tp: String(r[6] || '').trim(),
+              iktp: String(r[7] || '').trim(),
+              kko: String(r[8] || '').trim(),
+              fokusMateri: String(r[9] || '').trim(),
+              cakupanMateri: String(r[10] || ELEMEN_FULL[elCode]).trim(),
+              jp: pert * 4,
+              pertemuan: pert
+            });
+          }
+          handleSaveTp();
+        } else if (type === 'ATP') {
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            if (!r[2] || !r[3]) continue;
+            const pert = Number(r[9] || 1);
+            const kRaw = String(r[6] || currentKelas).trim();
+            const kStr = kRaw === 'V' ? '5' : (kRaw === 'VI' ? '6' : kRaw);
+            APP_STATE.atpList.push({
+              no: APP_STATE.atpList.length + 1,
+              levelSolo: String(r[1] || 'U').trim(),
+              kodeTp: String(r[2]).trim(),
+              tp: String(r[3]).trim(),
+              fokusMateri: String(r[4] || '').trim(),
+              cakupanMateri: String(r[5] || '').trim(),
+              kelas: kStr,
+              semester: String(r[7] || currentSemester).trim(),
+              jp: pert * 4,
+              pertemuan: pert,
+              dimensiProfil: String(r[10] || '').trim()
+            });
+          }
+          handleSaveAtp();
+        } else if (type === 'FORMATIF') {
+          const hdr = aoa[0];
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            const nisn = String(r[2] || '').trim();
+            if (!nisn) continue;
+            for (let c = 3; c < hdr.length; c++) {
+              const hText = String(hdr[c] || '');
+              const m = hText.match(/\(([^)]+)\)/);
+              const kodeTp = m ? m[1].trim() : hText.trim();
+              if (kodeTp && r[c] !== undefined && r[c] !== '') {
+                APP_STATE.formatifMap[`${currentKelas}|${currentSemester}|${nisn}|${kodeTp}`] = Number(r[c]);
+              }
+            }
+          }
+          handleSaveFormatif();
+        } else if (type === 'SUMATIF') {
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            const nisn = String(r[2] || '').trim();
+            if (!nisn) continue;
+            APP_STATE.sumatifMap[`${currentKelas}|${currentSemester}|${nisn}`] = {
+              sts: r[8] !== undefined && r[8] !== '' ? Number(r[8]) : '',
+              sas: r[9] !== undefined && r[9] !== '' ? Number(r[9]) : ''
+            };
+          }
+          handleSaveSumatif();
+        } else if (type === 'NILAI_AKHIR') {
+          for (let i = 1; i < aoa.length; i++) {
+            const r = aoa[i];
+            const nisn = String(r[1] || '').trim();
+            const nama = String(r[2] || '').trim();
+            if (!nisn) continue;
+            if (nama && !APP_STATE.siswaList.some(s => String(s.kelas) === currentKelas && String(s.nisn) === nisn)) {
+              APP_STATE.siswaList.push({
+                id: 'SIS-' + Date.now() + '-' + i,
+                kelas: currentKelas,
+                fase: getFase(currentKelas),
+                rombel: currentKelas + 'A',
+                nisn: nisn,
+                nama: nama,
+                jk: 'L'
+              });
+            }
+            if (r[4] !== undefined && r[4] !== '') {
+              const curr = Object.assign({ sts: '', sas: '' }, APP_STATE.sumatifMap[`${currentKelas}|${currentSemester}|${nisn}`] || {});
+              if (curr.sts === '' && curr.sas === '') {
+                curr.sts = Number(r[4]);
+                curr.sas = Number(r[4]);
+                APP_STATE.sumatifMap[`${currentKelas}|${currentSemester}|${nisn}`] = curr;
+              }
+            }
+          }
+          handleSaveKelas();
+          handleSaveSumatif();
+        }
+
+        renderAll();
+        showToast(`Import ${type} berhasil!`);
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+  </script>
+</body>
+</html>

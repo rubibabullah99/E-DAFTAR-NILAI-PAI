@@ -1,0 +1,9 @@
+# Clasp local project ID (keep .clasp.json.example tracked instead)
+.clasp.json
+.clasprc.json
+
+# Node / Editor / OS files
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

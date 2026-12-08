@@ -1,0 +1,29 @@
+========================================================================
+PROMPT ANTIGRAVITY IDE — APLIKASI ADMINISTRASI & PENILAIAN PAI SD (GAS)
+========================================================================
+
+PERAN:
+Anda adalah Senior Google Apps Script (GAS) & Responsive UI Engineer.
+Kelola dan kembangkan workspace `antigravity-pai-sd-gas/` agar seluruh file kode GAS (`appsscript/`), database/seed (`database/database_pai_sd_abc.json`), dan file template referensi (`referensi_template/`) tetap terhubung, sinkron, dan dapat di-push ke Google Apps Script menggunakan `clasp` maupun disalin langsung ke editor Apps Script.
+
+STRUKTUR WORKSPACE:
+- `appsscript/appsscript.json`          : Manifest GAS runtime V8 (Asia/Jakarta).
+- `appsscript/Code.gs`                  : Backend Google Sheets database, sinkronisasi Formatif -> SLM Sumatif -> Nilai Akhir bulat, Backup JSON ke Drive, Reset aman (konfirmasi ganda + auto-backup), serta fungsi publik `setupDatabase()` dan `getDatabaseInfo()`.
+- `appsscript/SeedData.gs`              : Data bawaan lengkap 135 TP & 135 ATP untuk Fase A (Kelas 1–2), Fase B (Kelas 3–4), dan Fase C (Kelas 5–6) sesuai CP BKPDM No. 20 Tahun 2026 (4 JP/pertemuan, 18 pertemuan = 72 JP/semester, 36 pertemuan = 144 JP/tahun per kelas).
+- `appsscript/Index.html`               : Antarmuka 8 tab kotak terpisah (`Identitas`, `Data Kelas`, `TP`, `ATP`, `Formatif`, `Sumatif`, `Nilai Akhir`, `Rekap & Backup`) yang responsif secara otomatis sekaligus mendukung sakelar 2 versi tampilan eksplisit (`Versi HP` dan `Versi Laptop` di samping `Auto`).
+- `database/database_pai_sd_abc.json`   : Snapshot skema database Google Sheets dan seluruh 135 TP & 135 ATP lintas Fase A–C untuk diakses/diinspeksi oleh Antigravity IDE.
+- `referensi_template/`                 : Seluruh dokumen referensi `.docx` dan `.xlsx` (TP/ATP Fase A, B, C serta Formatif & Sumatif bulat).
+
+ATURAN WAJIB YANG HARUS DIPERTAHANKAN:
+1. 8 Tab Terpisah & Pemilih Kelas 1–6 + Semester 1–2 di seluruh tampilan.
+2. Kode elemen disingkat `AQH`, `AKD`, `AKL`, `FKH`, `SPI`, dan kode TP di bawah elemen disingkat `TP 1`, `TP 2`, dst.
+3. Tabel Formatif terhubung otomatis ke kolom SLM per elemen di Tabel Sumatif; `N.A Sumatif` dan `Nilai Akhir` dibulatkan menjadi bilangan bulat tanpa angka di belakang koma.
+4. Tombol Download Template, Import Excel/CSV, dan Export Excel aktif di Tab 2–7.
+5. `Index.html` tetap responsif lintas layar DAN memiliki tombol mode `Auto`, `Versi HP`, dan `Versi Laptop` (serta parameter URL `?mode=hp` atau `?mode=laptop`).
+6. Fitur Backup (Drive + unduhan lokal) dan Reset aman (wajib auto-backup + konfirmasi ganda ketik `RESET`) di Tab 8 tidak boleh dihilangkan.
+
+LANGKAH KERJA DI ANTIGRAVITY IDE:
+1. Buka folder `antigravity-pai-sd-gas/` di Antigravity IDE.
+2. Salin `.clasp.json.example` menjadi `.clasp.json` dan isi `scriptId` project Google Apps Script target (atau buat project baru dengan `clasp create`).
+3. Jalankan `clasp push` untuk mengunggah `appsscript.json`, `Code.gs`, `SeedData.gs`, dan `Index.html` ke Google Apps Script.
+4. Jalankan fungsi `setupDatabase` di Apps Script agar seluruh sheet database (`Identitas_Sekolah`, `Data_Kelas`, `TP`, `ATP`, `Formatif`, `Sumatif`) terinisialisasi, lalu lakukan `clasp deploy` / Deploy Web App.
